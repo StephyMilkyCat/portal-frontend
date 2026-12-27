@@ -1,0 +1,107 @@
+// Sass mixins and functions shared by the global partials and by component styles (through
+// theme.scss). They emit nothing until used.
+@use "sass:color";
+@use "sass:list";
+@use "sass:map";
+@use "variables" as vars; // namespaced: styles.scss also @imports the variables globally
+
+// The small uppercase label: eyebrows, table headings and field captions.
+@mixin caps-label($size: 0.72rem, $tracking: 0.1em) {
+  font-size: $size;
+  font-weight: 700;
+  letter-spacing: $tracking;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+// Heavy, tightly set headline type. The caller sets the size.
+@mixin display-title {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+// Text painted with a gradient instead of a colour.
+@mixin gradient-text($gradient) {
+  background: $gradient;
+  background-clip: text;
+  color: transparent;
+}
+
+// A 1px border painted with $background, for a ::before of a positioned element with a border-radius:
+// the masks cut away everything inside the border.
+@mixin gradient-border($background, $inset: 0) {
+  content: "";
+  position: absolute;
+  inset: $inset;
+  padding: 1px;
+  border-radius: inherit;
+  background: $background;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+// An icon centred in a fixed-size box: icon boxes and tiles, timeline and session icons, badges.
+@mixin icon-square($size, $radius, $font-size) {
+  display: grid;
+  place-items: center;
+  width: $size;
+  height: $size;
+  flex-shrink: 0;
+  border-radius: $radius;
+  font-size: $font-size;
+}
+
+// An SVG countdown ring: a faint circle.track under a round-capped circle.progress that starts at
+// twelve o'clock. The caller sets the size, the progress colour and its stroke-dashoffset.
+@mixin countdown-ring($stroke-width) {
+  flex-shrink: 0;
+
+  circle {
+    fill: none;
+    stroke-width: $stroke-width;
+  }
+
+  .track {
+    stroke: rgba(255, 255, 255, 0.08);
+  }
+
+  .progress {
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+}
+
+// --- Tones ---------------------------------------------------------------------------------------
+// A tone colours the toned widgets inside an element: --tone is the light tint, for text and icons,
+// and --tone-rgb the colour itself as "r, g, b", for translucent fills and glows (as Bootstrap's
+// --bs-*-rgb). Set one with a .tone-* class (tones.scss) or @include tone("teal"); read it with
+// tone-color() and tone-alpha(). Without one, widgets are violet.
+
+// "r, g, b" of a colour.
+@function rgb-channels($color) {
+  @return color.channel($color, "red", $space: rgb), color.channel($color, "green", $space: rgb),
+    color.channel($color, "blue", $space: rgb);
+}
+
+// Sets the tone to one of $portal-tones.
+@mixin tone($name) {
+  $tone: map.get(vars.$portal-tones, $name);
+  --tone: #{list.nth($tone, 2)};
+  --tone-rgb: #{rgb-channels(list.nth($tone, 1))};
+}
+
+// The light tint of the current tone.
+@function tone-color() {
+  @return var(--tone, #{vars.$portal-violet-light});
+}
+
+// The current tone's colour at the given opacity.
+@function tone-alpha($alpha) {
+  @return rgba(var(--tone-rgb, #{rgb-channels(vars.$portal-violet)}), $alpha);
+}

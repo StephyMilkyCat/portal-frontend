@@ -1,0 +1,51 @@
+// Page scaffolding shared by the routed pages: the header row, the page title, the back link,
+// the padded glass sections that hold each page's content and the empty states.
+
+// Eyebrow and title on the left, actions on the right; wraps on narrow screens.
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+// The <h1> of every page. Change the size here to resize every page title at once.
+.page-title {
+  @include display-title;
+  @include font-size($h2-font-size);
+}
+
+// The "← Vault" link above a sub-page.
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+
+  &:hover {
+    color: #fff;
+    text-decoration: none;
+  }
+}
+
+// A padded content panel; pair it with .glass.
+.section {
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+}
+
+// An empty, error or "nothing here yet" panel: centred, roomy, with its text kept to a readable width.
+// Pair it with .glass, and put an .icon-tile on top.
+.empty-state {
+  padding: 3.5rem 1.5rem;
+  border-radius: 1.75rem;
+  text-align: center;
+
+  p {
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+}

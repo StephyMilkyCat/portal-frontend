@@ -1,0 +1,166 @@
+<header class="page-header">
+  <div class="me-auto">
+    <div class="eyebrow mb-2"><i class="bi bi-shield-check me-1"></i> Administration</div>
+    <h1 class="page-title mb-0">User <span class="text-gradient">management</span></h1>
+  </div>
+  <button type="button" class="btn btn-gradient px-4" (click)="create()">
+    <i class="bi bi-person-plus me-2"></i> New user
+  </button>
+</header>
+
+@let s = stats();
+<section class="row g-3 mb-4 stagger">
+  <div class="col-6 col-xl-3" style="--i: 0">
+    <div class="tile glass h-100"><span class="icon-box tone-violet"><i class="bi bi-people"></i></span>
+      <div><div class="stat-value tabular-nums">{{ s.total }}</div><div class="stat-label">Users</div></div></div>
+  </div>
+  <div class="col-6 col-xl-3" style="--i: 1">
+    <div class="tile glass h-100"><span class="icon-box tone-amber"><i class="bi bi-stars"></i></span>
+      <div><div class="stat-value tabular-nums">{{ s.admins }}</div><div class="stat-label">Administrators</div></div></div>
+  </div>
+  <div class="col-6 col-xl-3" style="--i: 2">
+    <div class="tile glass h-100"><span class="icon-box tone-teal"><i class="bi bi-broadcast"></i></span>
+      <div><div class="stat-value tabular-nums">{{ s.sessions }}</div><div class="stat-label">Live sessions</div></div></div>
+  </div>
+  <div class="col-6 col-xl-3" style="--i: 3">
+    <div class="tile glass h-100"><span class="icon-box tone-rose"><i class="bi bi-exclamation-diamond"></i></span>
+      <div><div class="stat-value tabular-nums">{{ s.attention }}</div><div class="stat-label">Locked or inactive</div></div></div>
+  </div>
+</section>
+
+<section class="glass table-card rise-in">
+  <div class="d-flex flex-wrap gap-2 align-items-center p-3 p-md-4 pb-md-3">
+    <div class="search flex-grow-1">
+      <i class="bi bi-search"></i>
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search by name, user name or IP…"
+        aria-label="Search users"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      />
+    </div>
+    <div class="nav nav-pills nav-pills-glass flex-nowrap overflow-auto">
+      @for (item of filters; track item.id) {
+        <button type="button" class="nav-link" [class.active]="filter() === item.id" (click)="filter.set(item.id)">
+          <i class="bi" [class]="item.icon"></i><span class="d-none d-sm-inline">{{ item.label }}</span>
+        </button>
+      }
+    </div>
+    <button type="button" class="btn btn-glass btn-icon" ngbTooltip="Reload" aria-label="Reload" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="px-4 pb-4">
+      @for (i of [0, 1, 2, 3]; track i) {
+        <div class="skeleton skeleton-row mb-3"></div>
+      }
+    </div>
+  } @else if (error(); as message) {
+    <div class="empty-state">
+      <div class="icon-tile floating tone-rose mx-auto mb-4"><i class="bi bi-cloud-slash"></i></div>
+      <p class="text-body-secondary">{{ message }}</p>
+      <button type="button" class="btn btn-glass" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-4">User</th>
+            <th>Status</th>
+            <th class="text-end">Sign-ins</th>
+            <th>Last sign-in</th>
+            <th class="text-end">Sessions</th>
+            <th class="text-end">Secrets</th>
+            <th class="pe-4"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="stagger">
+          @for (user of visible(); track user.id; let i = $index) {
+            <tr [style.--i]="i" [class.busy]="busy().has(user.id)" (click)="open(user)">
+              <td class="ps-4">
+                <div class="d-flex align-items-center gap-3">
+                  <app-avatar [name]="avatarName(user)" [imageUrl]="user.avatarUrl" [size]="40" [round]="true" />
+                  <div class="min-w-0">
+                    <div class="fw-semibold d-flex align-items-center gap-2">
+                      <span class="text-truncate">{{ fullName(user) }}</span>
+                      @if (isMe(user)) {
+                        <span class="badge badge-soft-primary">You</span>
+                      }
+                    </div>
+                    <div class="small text-body-secondary text-truncate">
+                      <span class="font-mono">{{ user.userName }}</span> ·
+                      @if (user.role === 'administrator') {
+                        <i class="bi bi-stars text-warning"></i>
+                      }
+                      {{ roleLabel(user.role) }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                @if (!user.isActive) {
+                  <span class="badge badge-soft-secondary"><i class="bi bi-person-slash me-1"></i>Inactive</span>
+                } @else if (user.isLockedOut) {
+                  <span class="badge badge-soft-danger" [ngbTooltip]="'Locked until ' + (user.lockoutEndsAtUtc | dateTime: 'long')">
+                    <i class="bi bi-lock-fill me-1"></i>Locked
+                  </span>
+                } @else {
+                  <span class="badge badge-soft-success"><span class="status-dot"></span>Active</span>
+                }
+              </td>
+              <td class="text-end tabular-nums">{{ user.loginCount }}</td>
+              <td>
+                <div [title]="user.lastLoginAtUtc ? (user.lastLoginAtUtc | dateTime: 'long') : ''">{{ user.lastLoginAtUtc | relativeTime }}</div>
+                <div class="small text-body-secondary font-mono">{{ user.lastLoginIp ?? '' }}</div>
+              </td>
+              <td class="text-end tabular-nums">
+                @if (user.liveSessions) {
+                  <span class="text-success"><span class="live-dot me-2"></span>{{ user.liveSessions }}</span>
+                } @else {
+                  <span class="text-body-tertiary">0</span>
+                }
+              </td>
+              <td class="text-end tabular-nums">{{ user.totpSecrets }}</td>
+              <td class="pe-4 text-end" (click)="$event.stopPropagation()">
+                <div ngbDropdown placement="bottom-end" container="body">
+                  <button type="button" class="btn btn-glass btn-icon btn-sm" ngbDropdownToggle aria-label="Actions" [disabled]="busy().has(user.id)">
+                    @if (busy().has(user.id)) {
+                      <span class="spinner-border spinner-border-sm"></span>
+                    } @else {
+                      <i class="bi bi-three-dots"></i>
+                    }
+                  </button>
+                  <div ngbDropdownMenu>
+                    <button ngbDropdownItem type="button" (click)="open(user)"><i class="bi bi-person-lines-fill"></i> Sessions &amp; activity</button>
+                    <button ngbDropdownItem type="button" (click)="edit(user)"><i class="bi bi-pencil"></i> Edit user</button>
+                    <button ngbDropdownItem type="button" (click)="resetPassword(user)"><i class="bi bi-key"></i> Reset password</button>
+                    @if (user.isLockedOut) {
+                      <button ngbDropdownItem type="button" (click)="unlock(user)"><i class="bi bi-unlock"></i> Unlock</button>
+                    }
+                    <div class="dropdown-divider"></div>
+                    @if (user.isActive) {
+                      <button ngbDropdownItem type="button" [disabled]="isMe(user)" (click)="setActive(user, false)"><i class="bi bi-person-slash"></i> Deactivate</button>
+                    } @else {
+                      <button ngbDropdownItem type="button" (click)="setActive(user, true)"><i class="bi bi-person-check"></i> Activate</button>
+                    }
+                    <div class="dropdown-divider"></div>
+                    <button ngbDropdownItem type="button" class="text-danger" [disabled]="isMe(user)" (click)="remove(user)"><i class="bi bi-person-x"></i> Delete user</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center text-body-secondary py-5">No users match.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

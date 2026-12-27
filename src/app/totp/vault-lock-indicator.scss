@@ -1,0 +1,55 @@
+@use "theme" as *;
+
+:host {
+  display: contents;
+}
+
+// An amber pill: the vault is open. The bar along its bottom (--left, 1 to 0) shrinks with the time left.
+.unlock-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid rgba($portal-amber, 0.45);
+  border-radius: 999px;
+  background: rgba($portal-amber, 0.12);
+  color: mix(#fff, $portal-amber, 35%);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: calc(var(--left, 0) * 100%);
+    background: $portal-amber;
+    transition: width 250ms linear;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: rgba($portal-amber, 0.22);
+    border-color: rgba($portal-amber, 0.8);
+  }
+
+  .action {
+    padding-left: 0.45rem;
+    border-left: 1px solid rgba($portal-amber, 0.35);
+    font-weight: 500;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlock-pill::after {
+    transition: none;
+  }
+}

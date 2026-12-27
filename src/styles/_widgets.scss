@@ -1,0 +1,133 @@
+// The app's own building blocks, shared across pages and components.
+
+// Tile: an icon box beside a few lines of text, in a card (pair it with .glass). The stat tiles on
+// Vault and Users (.stat-value over .stat-label) and the home page's shortcuts.
+.tile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: 1.25rem;
+}
+
+// Icon box: a toned icon (see tones.scss) in a softly glowing rounded square. Stat tiles, the home
+// page's shortcuts and the sign-in page's feature list.
+.icon-box {
+  @include icon-square(3rem, 1rem, 1.35rem);
+  color: tone-color();
+  background: tone-alpha(0.14);
+  box-shadow: 0 0 30px -8px tone-alpha(0.7);
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+
+  // A trailing "/ total" stays a step below the number.
+  small {
+    font-size: 0.7em;
+    font-weight: 600;
+  }
+}
+
+.stat-label {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+
+// Search box: a .form-control with a search icon inside on the left.
+.search {
+  position: relative;
+  min-width: 14rem;
+
+  i {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--bs-secondary-color);
+  }
+
+  .form-control {
+    padding-left: 2.6rem;
+    border-radius: 0.9rem;
+  }
+}
+
+// Icon tile: a large toned icon (see tones.scss) in a bordered, glowing rounded square, for empty
+// states, dialogs and the scanner. .icon-tile-lg makes it bigger and .floating (animations) makes it bob.
+.icon-tile {
+  --icon-tile-glow: 0 0 40px -10px;
+  @include icon-square(4.5rem, 1.4rem, 2rem);
+  color: tone-color();
+  background: tone-alpha(0.14);
+  border: 1px solid tone-alpha(0.35);
+  box-shadow: var(--icon-tile-glow) tone-alpha(0.85);
+}
+
+.icon-tile-lg {
+  --icon-tile-glow: 0 0 50px -12px;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 1.6rem;
+  font-size: 2.2rem;
+}
+
+// Chip: a small pill for metadata such as "SHA1" or "6 digits".
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--portal-glass-border);
+  color: var(--bs-secondary-color);
+  white-space: nowrap;
+}
+
+// Option box: a title and a line of help on the left, its control (a switch or a select) on the
+// right; the create-user form's Active switch and the role pickers. Used on a <label>, the whole box
+// flips the switch.
+.option-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+
+  &:is(label) {
+    cursor: pointer;
+  }
+}
+
+// Loading placeholder with a sweeping shimmer. Give it a size, or use .skeleton-title or
+// .skeleton-text for a line (set the width with w-25 … w-100).
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+    animation: skeleton-shimmer 1.4s infinite;
+  }
+}
+
+.skeleton-title {
+  height: 1rem;
+}
+
+.skeleton-text {
+  height: 0.8rem;
+}

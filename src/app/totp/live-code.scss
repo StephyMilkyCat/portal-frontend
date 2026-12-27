@@ -1,0 +1,100 @@
+@use "theme" as *;
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.ring {
+  width: 7.5rem;
+  height: 7.5rem;
+  filter: drop-shadow(0 0 18px rgba($portal-violet, 0.35));
+  @include countdown-ring(8);
+
+  .progress {
+    transition:
+      stroke-dashoffset 250ms linear,
+      stroke 300ms ease;
+  }
+}
+.compact .ring {
+  width: 4.25rem;
+  height: 4.25rem;
+}
+.warn .progress {
+  stroke: $portal-amber;
+}
+.danger .progress {
+  stroke: $portal-rose;
+}
+.danger .ring {
+  animation: tick 1s ease-in-out infinite;
+}
+.seconds {
+  fill: #fff;
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  fill: rgba($portal-text, 0.55);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.code {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: #fff;
+  text-shadow: 0 0 30px rgba($portal-violet, 0.55);
+  cursor: copy;
+}
+.compact .code {
+  font-size: 1.9rem;
+}
+.digit {
+  display: inline-block;
+  min-width: 0.62em;
+  text-align: center;
+}
+.digit.gap {
+  min-width: 0.35em;
+}
+.warn .code {
+  text-shadow: 0 0 30px rgba($portal-amber, 0.45);
+}
+.danger .code {
+  color: #fecdd3;
+  text-shadow: 0 0 30px rgba($portal-rose, 0.6);
+}
+// The next code, then the parameters, each on a line of its own.
+.meta {
+  margin-top: 0.4rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+
+  + .meta {
+    margin-top: 0.15rem;
+  }
+}
+:host ::ng-deep .digit-in {
+  animation: digit-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes digit-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.45em) rotateX(70deg);
+    filter: blur(4px);
+  }
+}
+@keyframes tick {
+  50% {
+    transform: scale(1.04);
+  }
+}

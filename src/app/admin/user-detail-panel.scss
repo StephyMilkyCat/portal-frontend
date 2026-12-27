@@ -1,0 +1,79 @@
+@use "theme" as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1.1rem;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  span {
+    @include caps-label(0.7rem);
+  }
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 1rem;
+
+  &.dim {
+    opacity: 0.6;
+  }
+}
+
+.session-icon {
+  @include icon-square(2.5rem, 0.8rem, 1.2rem);
+  color: $portal-cyan-light;
+  background: rgba($portal-cyan, 0.1);
+}
+
+.timeline {
+  position: relative;
+  padding-left: 0.25rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 1.35rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: linear-gradient(180deg, rgba($portal-violet, 0.5), rgba($portal-cyan, 0.15));
+  }
+}
+
+.event {
+  position: relative;
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.45rem 0;
+}
+
+// Coloured by the event's tone class (tone-teal, tone-rose…, see tones.scss).
+.event-icon {
+  @include icon-square(2.2rem, 50%, 0.95rem);
+  position: relative;
+  background: $body-secondary-bg-dark;
+  border: 1px solid tone-alpha(0.45);
+  color: tone-color();
+  box-shadow: 0 0 16px -4px tone-alpha(0.6);
+}

@@ -1,0 +1,124 @@
+<div class="shell">
+  <aside class="sidebar glass-strong d-none d-lg-flex">
+    <ng-container [ngTemplateOutlet]="navigation" />
+  </aside>
+
+  <header class="topbar glass-strong d-lg-none">
+    <a routerLink="/" class="d-flex align-items-center gap-2 text-decoration-none text-body">
+      <app-brand-logo [size]="32" />
+      <span class="fw-bold">Milky Cat</span>
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <app-vault-lock-indicator />
+      <button type="button" class="btn btn-glass btn-icon" aria-label="Open menu" (click)="openMenu(mobileMenu)">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="content">
+    @if (!pwa.online()) {
+      <div class="offline glass rise-in" role="status">
+        <i class="bi bi-wifi-off"></i>
+        You are offline. The app keeps working from its cache; vault changes need a connection.
+      </div>
+    }
+    <router-outlet />
+  </main>
+</div>
+
+<ng-template #mobileMenu>
+  <div class="offcanvas-body d-flex flex-column p-3 h-100">
+    <ng-container [ngTemplateOutlet]="navigation" />
+  </div>
+</ng-template>
+
+<ng-template #navigation>
+  <a routerLink="/" class="brand d-flex align-items-center gap-3 text-decoration-none text-body" (click)="closeMenu()">
+    <app-brand-logo [size]="40" />
+    <div>
+      <div class="fw-bold lh-1">Milky Cat</div>
+      <div class="eyebrow mt-1">Admin Console</div>
+    </div>
+  </a>
+
+  <nav class="nav flex-column gap-1 mt-4">
+    <a class="nav-item-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">
+      <i class="bi bi-house"></i> Home
+    </a>
+
+    <div class="eyebrow px-3 mt-4 mb-1">Vault</div>
+    <!-- Not exact: Secrets stays lit on a secret's page and on /vault/new, which has no item of its own. -->
+    <a class="nav-item-link" routerLink="/vault" routerLinkActive="active" (click)="closeMenu()">
+      <i class="bi bi-safe2"></i> Secrets
+    </a>
+    <!-- While the vault is unlocked: the time left, and a button to lock it again. -->
+    @if (vault.unlocked()) {
+      <div class="px-3 pt-1">
+        <app-vault-lock-indicator />
+      </div>
+    }
+
+    @if (auth.isAdmin()) {
+      <div class="eyebrow px-3 mt-4 mb-1">Administration</div>
+      <a class="nav-item-link" routerLink="/admin/users" routerLinkActive="active" (click)="closeMenu()">
+        <i class="bi bi-people"></i> Users
+      </a>
+    }
+  </nav>
+
+  <div class="mt-auto pt-4 d-flex flex-column gap-3">
+    @if (pwa.canInstall()) {
+      <button type="button" class="install glass text-start" (click)="pwa.install()">
+        <i class="bi bi-phone-vibrate fs-4 text-gradient"></i>
+        <div>
+          <div class="fw-semibold small">Install Portal</div>
+          <div class="hint text-body-secondary">Add it to your home screen or dock</div>
+        </div>
+      </button>
+    }
+
+    <div ngbDropdown placement="top-start" class="w-100">
+      <button type="button" class="user-card glass w-100 no-caret" ngbDropdownToggle>
+        <app-avatar [name]="auth.avatarName() || '?'" [imageUrl]="auth.avatarUrl()" [size]="38" [round]="true" />
+        <div class="text-start flex-grow-1 min-w-0">
+          <div class="fw-semibold text-truncate">{{ auth.displayName() }}</div>
+          <div class="small text-body-secondary d-flex align-items-center gap-1">
+            @if (auth.profile(); as me) {
+              @if (auth.isAdmin()) {
+                <i class="bi bi-stars text-warning"></i>
+              }
+              {{ roleLabel(me.role) }}
+            } @else {
+              &nbsp;
+            }
+          </div>
+        </div>
+        <i class="bi bi-chevron-expand text-body-secondary"></i>
+      </button>
+      <div ngbDropdownMenu class="w-100">
+        <div class="px-3 pt-2 small text-body-secondary text-truncate">
+          Signed in as <span class="font-mono text-body">{{ auth.userName() }}</span>
+        </div>
+        <div
+          class="px-3 pt-1 small text-body-secondary d-flex align-items-center gap-2 min-w-0"
+          [title]="zones.followsAccount() ? 'Your account’s time zone, used on every device' : 'This device’s time zone (your account has none)'"
+        >
+          <i class="bi bi-globe2"></i>
+          <span class="text-truncate">{{ zones.zone() }} · {{ zones.followsAccount() ? 'account' : 'device' }}</span>
+        </div>
+        <div class="px-3 py-2 small text-body-secondary d-flex align-items-center gap-2">
+          @if (pwa.online()) {
+            <span class="live-dot"></span> Connected
+          } @else {
+            <i class="bi bi-wifi-off text-warning"></i> Offline
+          }
+        </div>
+        <div class="dropdown-divider"></div>
+        <button ngbDropdownItem type="button" class="text-danger" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Sign out
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,143 @@
+// Page-wide basics: custom properties, the animated aurora behind every page, typography and scrollbars.
+
+:root {
+  --portal-gradient: linear-gradient(135deg, #{$portal-violet} 0%, #{$portal-indigo} 45%, #{$portal-cyan} 100%);
+  --portal-glow: 0 0 0 1px #{rgba($portal-violet, 0.35)}, 0 10px 40px -10px #{rgba($portal-violet, 0.55)};
+  --portal-glass: rgba(18, 21, 45, 0.55);
+  --portal-glass-strong: rgba(14, 17, 38, 0.82);
+  --portal-glass-border: rgba(160, 170, 255, 0.12);
+  --portal-sidebar-width: 17rem;
+  color-scheme: dark;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--bs-body-bg);
+  font-feature-settings: "cv11", "ss01", "ss03";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+// The aurora: three blurred colour fields drifting slowly, a faint grid and a vignette.
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba($portal-indigo, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba($portal-cyan, 0.1), transparent 60%),
+    var(--bs-body-bg);
+
+  &::before,
+  &::after,
+  .aurora-blob {
+    content: "";
+    position: absolute;
+    width: 46vmax;
+    height: 46vmax;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.45;
+    mix-blend-mode: screen;
+    will-change: transform;
+  }
+
+  &::before {
+    top: -18vmax;
+    left: -10vmax;
+    background: radial-gradient(circle at 30% 30%, #7c3aed, transparent 65%);
+    animation: aurora-drift-1 26s ease-in-out infinite alternate;
+  }
+
+  &::after {
+    bottom: -22vmax;
+    right: -12vmax;
+    background: radial-gradient(circle at 60% 60%, #0891b2, transparent 65%);
+    animation: aurora-drift-2 32s ease-in-out infinite alternate;
+  }
+
+  .aurora-blob {
+    top: 30%;
+    left: 40%;
+    width: 34vmax;
+    height: 34vmax;
+    background: radial-gradient(circle, #db2777, transparent 65%);
+    opacity: 0.22;
+    animation: aurora-drift-3 38s ease-in-out infinite alternate;
+  }
+
+  .aurora-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba($portal-line, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba($portal-line, 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+
+  .aurora-noise {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before,
+  .aurora::after,
+  .aurora .aurora-blob {
+    animation: none;
+  }
+}
+
+// Typography. Page titles are .page-title (page.scss); text helpers such as .text-gradient,
+// .font-mono and .tabular-nums are in utilities.scss.
+.display-title {
+  @include display-title;
+}
+
+.eyebrow {
+  @include caps-label(0.75rem, 0.14em);
+}
+
+// Scrollbars
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba($portal-line, 0.25) transparent;
+}
+
+::selection {
+  background: rgba($portal-violet, 0.45);
+  color: #fff;
+}
+
+// Route changes cross-fade with the View Transitions API (withViewTransitions()).
+::view-transition-old(root) {
+  animation: 180ms ease-in both vt-fade-out;
+}
+
+::view-transition-new(root) {
+  animation: 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both vt-fade-in;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+}

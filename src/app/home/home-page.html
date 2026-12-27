@@ -1,0 +1,46 @@
+<header class="page-header align-items-center rise-in">
+  <div class="me-auto">
+    <div class="eyebrow mb-2"><i class="bi bi-house me-1"></i> Home</div>
+    <h1 class="page-title mb-2">{{ greeting() }}, <span class="text-gradient">{{ name() }}</span></h1>
+    <p class="text-body-secondary mb-0">Welcome to Milky Cat. Where would you like to start?</p>
+  </div>
+  <app-clock class="glass" />
+</header>
+
+<h2 class="eyebrow mb-3">Shortcuts</h2>
+<div class="row g-3 mb-5 stagger">
+  @for (shortcut of shortcuts(); track shortcut.url; let i = $index) {
+    <div class="col-md-6 col-xxl-4" [style.--i]="i">
+      <a class="tile glass glow-card interactive h-100" [class]="'tone-' + shortcut.tone" [routerLink]="shortcut.url">
+        <span class="icon-box"><i class="bi" [class]="shortcut.icon"></i></span>
+        <div class="min-w-0 flex-grow-1">
+          <div class="fw-semibold">{{ shortcut.title }}</div>
+          <div class="small text-body-secondary">{{ shortcut.text }}</div>
+        </div>
+        <i class="bi bi-chevron-right text-body-secondary card-arrow"></i>
+      </a>
+    </div>
+  }
+</div>
+
+<h2 class="eyebrow mb-3">Coming soon</h2>
+<div class="row g-3">
+  @for (item of upcoming; track item.title) {
+    <div class="col-md-6 col-xxl-4">
+      <section class="upcoming tone-slate h-100">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <span class="icon-box"><i class="bi" [class]="item.icon"></i></span>
+          <div class="min-w-0">
+            <h3 class="h6 mb-1">{{ item.title }}</h3>
+            <div class="small text-body-secondary">{{ item.text }}</div>
+          </div>
+        </div>
+        <div aria-hidden="true">
+          <div class="skeleton skeleton-text w-100 mb-2"></div>
+          <div class="skeleton skeleton-text w-75 mb-2"></div>
+          <div class="skeleton skeleton-text w-50"></div>
+        </div>
+      </section>
+    </div>
+  }
+</div>

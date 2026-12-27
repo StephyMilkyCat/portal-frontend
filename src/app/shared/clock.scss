@@ -1,0 +1,45 @@
+@use "theme" as *;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1rem 1.25rem;
+  border-radius: 1.25rem;
+}
+
+.ring {
+  width: 3.4rem;
+  height: 3.4rem;
+  @include countdown-ring(4);
+
+  .progress {
+    stroke: $portal-cyan;
+    transition: stroke-dashoffset 1s linear;
+    filter: drop-shadow(0 0 6px rgba($portal-cyan, 0.8));
+
+    // Back to empty at the top of the minute, without sweeping backwards.
+    &.restart {
+      transition: none;
+    }
+  }
+
+  text {
+    fill: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+.time {
+  display: block;
+  margin: 0.15rem 0;
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+  @include gradient-text(linear-gradient(180deg, #fff, $portal-violet-light));
+}

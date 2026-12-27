@@ -1,0 +1,218 @@
+// Bootstrap component refinements for the dark glass look.
+
+.btn {
+  --bs-btn-border-radius: 0.75rem;
+  transition:
+    transform 140ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+// The brand button: gradient fill, glow and a light sweep on hover.
+.btn-gradient {
+  --bs-btn-color: #fff;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-color: #fff;
+  --bs-btn-disabled-color: rgba(255, 255, 255, 0.7);
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  background: var(--portal-gradient);
+  background-size: 160% 160%;
+  box-shadow: 0 10px 30px -12px rgba($portal-violet, 0.8);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 700ms ease;
+  }
+
+  &:hover {
+    background-position: 100% 50%;
+    box-shadow: 0 14px 38px -10px rgba($portal-violet, 0.95);
+
+    &::after {
+      transform: translateX(120%);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.btn-glass {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-bg: rgba(255, 255, 255, 0.04);
+  --bs-btn-border-color: var(--portal-glass-border);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #{rgba($portal-violet, 0.16)};
+  --bs-btn-hover-border-color: #{rgba($portal-violet, 0.5)};
+  --bs-btn-active-bg: #{rgba($portal-violet, 0.28)};
+  --bs-btn-active-border-color: #{rgba($portal-violet, 0.6)};
+  --bs-btn-active-color: #fff;
+  backdrop-filter: blur(10px);
+}
+
+// Icon-only dropdown toggles (the "…" menus), and toggles marked .no-caret, show no caret.
+.btn-icon.dropdown-toggle::after,
+.dropdown-toggle.no-caret::after {
+  display: none;
+}
+
+.btn-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+
+  &.btn-sm {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+.form-control,
+.form-select {
+  --bs-body-bg: #{rgba($portal-well, 0.6)};
+  background-color: rgba($portal-well, 0.6);
+  border-color: rgba($portal-line, 0.16);
+
+  &:focus {
+    background-color: rgba(12, 14, 34, 0.85);
+    border-color: rgba($portal-violet, 0.75);
+    box-shadow:
+      0 0 0 0.2rem rgba($portal-violet, 0.25),
+      0 0 24px -6px rgba($portal-violet, 0.6);
+  }
+}
+
+.form-floating > label {
+  color: var(--bs-secondary-color);
+}
+
+.form-floating > .form-control:focus ~ label,
+.form-floating > .form-control:not(:placeholder-shown) ~ label {
+  color: $portal-violet-light;
+
+  &::after {
+    background: transparent;
+  }
+}
+
+.input-group-text {
+  background: rgba($portal-well, 0.6);
+  border-color: rgba($portal-line, 0.16);
+}
+
+.form-check-input {
+  --bs-form-check-bg: #{rgba($portal-well, 0.8)};
+  border-color: rgba($portal-line, 0.3);
+
+  &:checked {
+    background-color: $portal-violet;
+    border-color: $portal-violet;
+    box-shadow: 0 0 14px -2px rgba($portal-violet, 0.8);
+  }
+}
+
+.form-switch .form-check-input {
+  width: 2.6em;
+  height: 1.4em;
+  margin-top: 0.05em;
+}
+
+// A switch with its label beside it. Bootstrap's 2.5em start padding fits its own 2em switch, which
+// would leave the wider one above touching the label: leave a 0.8em gap instead. A switch without a
+// label (for example in the create-user dialog) keeps Bootstrap's spacing.
+.form-switch:has(.form-check-label) {
+  padding-left: 3.4em;
+
+  .form-check-input {
+    margin-left: -3.4em;
+  }
+}
+
+.badge {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+// Soft, translucent badges: .badge-soft.text-bg-* equivalents.
+@each $name, $color in ("primary": $portal-violet, "info": $portal-cyan, "success": $portal-teal, "warning": $portal-amber, "danger": $portal-rose, "secondary": $portal-slate, "pink": $portal-pink) {
+  .badge-soft-#{$name} {
+    color: mix(#fff, $color, 35%);
+    background: rgba($color, 0.14);
+    border: 1px solid rgba($color, 0.3);
+  }
+}
+
+.nav-pills-glass {
+  --bs-nav-pills-link-active-bg: #{rgba($portal-violet, 0.22)};
+  --bs-nav-pills-link-active-color: #fff;
+  --bs-nav-link-color: var(--bs-secondary-color);
+  --bs-nav-link-hover-color: #fff;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 0.9rem;
+  background: rgba($portal-well, 0.55);
+  border: 1px solid var(--portal-glass-border);
+
+  .nav-link {
+    border-radius: 0.65rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nav-link.active {
+    box-shadow: inset 0 0 0 1px rgba($portal-violet, 0.5), 0 6px 20px -10px rgba($portal-violet, 0.9);
+  }
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: #{rgba($portal-violet, 0.07)};
+  --bs-table-border-color: var(--portal-glass-border);
+
+  > thead th {
+    @include caps-label;
+    border-bottom-width: 1px;
+    white-space: nowrap;
+  }
+
+  > tbody td {
+    vertical-align: middle;
+  }
+}
+
+.progress {
+  --bs-progress-bg: rgba(255, 255, 255, 0.06);
+  --bs-progress-height: 0.4rem;
+  --bs-progress-border-radius: 999px;
+
+  .progress-bar {
+    background: var(--portal-gradient);
+  }
+}
+
+.alert {
+  backdrop-filter: blur(12px);
+}
+
+kbd {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--portal-glass-border);
+  color: var(--bs-body-color);
+}

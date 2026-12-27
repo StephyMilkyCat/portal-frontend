@@ -1,0 +1,29 @@
+// Single-purpose helper classes that Bootstrap does not ship. Imported last, so they win ties.
+
+// Lets a flex or grid child shrink below its content width, so .text-truncate works inside it.
+.min-w-0 {
+  min-width: 0;
+}
+
+.place-items-center {
+  place-items: center;
+}
+
+.font-mono {
+  font-family: var(--bs-font-monospace);
+  font-variant-ligatures: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-gradient {
+  @include gradient-text(var(--portal-gradient));
+}
+
+// The side column of a two-column page, kept in view while the main column scrolls.
+.sticky-aside {
+  position: sticky;
+  top: 1rem;
+}

@@ -1,0 +1,17 @@
+// Global styles: Bootstrap 5.3 with the Portal dark theme, then the app's own layers.
+// The fonts and Bootstrap Icons are plain CSS and are listed in angular.json "styles".
+//
+// Anything used by more than one component lives in src/styles, one partial per concern. Every
+// style is in a .scss file: a component's own stylesheet sits beside it, keeps only what is unique
+// to it, and loads the palette, mixins and functions with `@use "theme" as *;`.
+@import "styles/variables"; // the palette and tones, Bootstrap overrides
+@import "styles/mixins"; // Sass mixins and functions (emit no CSS by themselves)
+@import "bootstrap/scss/bootstrap";
+@import "styles/base"; // custom properties, body, aurora, typography
+@import "styles/surfaces"; // glass, glow cards, modal / off-canvas / dropdown / toast skins
+@import "styles/components"; // Bootstrap component refinements: buttons, forms, badges, pills, tables
+@import "styles/tones"; // .tone-* classes that colour toned widgets
+@import "styles/widgets"; // the app's own pieces: tiles, icon boxes, icon tiles, search box, chips, option boxes, skeletons
+@import "styles/page"; // page header and title, back link, glass sections, empty states
+@import "styles/animations"; // keyframes and entrance helpers
+@import "styles/utilities"; // single-purpose helpers; last, so they win ties

@@ -1,0 +1,7 @@
+// .tone-violet, .tone-cyan, .tone-pink, .tone-teal, .tone-amber, .tone-rose and .tone-slate: colour the
+// toned widgets inside (icon boxes and tiles, the activity timeline). See "Tones" in mixins.scss.
+@each $name, $colors in $portal-tones {
+  .tone-#{$name} {
+    @include tone($name);
+  }
+}

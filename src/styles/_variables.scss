@@ -1,0 +1,102 @@
+// Bootstrap variable overrides. Every Bootstrap variable is `!default`, so values set here win.
+// The app always runs in dark mode (<html data-bs-theme="dark">).
+
+// Palette: electric violet and cyan on a near-black navy.
+$portal-violet: #8b5cf6;
+$portal-indigo: #6366f1;
+$portal-cyan: #22d3ee;
+$portal-pink: #f472b6;
+$portal-teal: #2dd4bf;
+$portal-amber: #fbbf24;
+$portal-rose: #fb7185;
+$portal-slate: #94a3b8;
+$portal-ink: #05060f; // the page background
+$portal-night: #0a0c1b; // dark ink on light marks (logo, QR code)
+$portal-well: #080a1a; // translucent fills of inputs and pill bars
+$portal-line: #94a3ff; // translucent hairlines and borders
+$portal-text: #dbe0f5; // body text
+
+// Light tints (Tailwind's 300 shades) for text and icons on a translucent fill of the same colour.
+$portal-violet-light: #c4b5fd;
+$portal-violet-soft: #a78bfa; // between the two, for gradient stops and links
+$portal-cyan-light: #67e8f9;
+$portal-pink-light: #f9a8d4;
+$portal-teal-light: #5eead4;
+$portal-amber-light: #fcd34d;
+$portal-rose-light: #fda4af;
+$portal-slate-light: #cbd5e1;
+
+// Tones, by name: (colour, light tint). The .tone-* classes (tones.scss) and the tone() mixin set them.
+$portal-tones: (
+  "violet": ($portal-violet, $portal-violet-light),
+  "cyan": ($portal-cyan, $portal-cyan-light),
+  "pink": ($portal-pink, $portal-pink-light),
+  "teal": ($portal-teal, $portal-teal-light),
+  "amber": ($portal-amber, $portal-amber-light),
+  "rose": ($portal-rose, $portal-rose-light),
+  "slate": ($portal-slate, $portal-slate-light),
+);
+
+$primary: $portal-violet;
+$secondary: #64748b;
+$success: $portal-teal;
+$info: $portal-cyan;
+$warning: $portal-amber;
+$danger: $portal-rose;
+
+// Global text size. Every size in the app is in rem, so this scales all text (and rem-based spacing)
+// together. A percentage keeps the user's browser font-size preference: 87.5% of the default 16px = 14px.
+// Raise it (for example to 93.75% = 15px) or lower it to taste.
+$font-size-root: 87.5%;
+
+$font-family-sans-serif: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+$font-family-monospace: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+$headings-font-weight: 700;
+$headings-letter-spacing: -0.02em;
+$font-weight-semibold: 600;
+
+$border-radius: 0.75rem;
+$border-radius-sm: 0.5rem;
+$border-radius-lg: 1.125rem;
+$border-radius-xl: 1.5rem;
+$border-radius-xxl: 2rem;
+
+$enable-shadows: false;
+$enable-gradients: false;
+$enable-negative-margins: true;
+
+$input-btn-padding-y: 0.6rem;
+$input-btn-padding-x: 1rem;
+$btn-font-weight: 600;
+$input-focus-width: 0.2rem;
+$focus-ring-opacity: 0.35;
+
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+$modal-backdrop-opacity: 0.7;
+$toast-max-width: 380px;
+
+// Dark-mode colours (variables-dark.scss reads these).
+$body-bg-dark: $portal-ink;
+$body-color-dark: $portal-text;
+$body-secondary-color-dark: rgba($portal-text, 0.68);
+$body-tertiary-color-dark: rgba($portal-text, 0.45);
+$body-secondary-bg-dark: #10132a;
+$body-tertiary-bg-dark: #0c0f22;
+$border-color-dark: rgba($portal-line, 0.14);
+$border-color-translucent-dark: rgba($portal-line, 0.12);
+$headings-color-dark: #f5f7ff;
+$link-color-dark: $portal-violet-soft;
+$link-hover-color-dark: $portal-violet-light;
+$code-color-dark: #f9a8d4;
+$form-select-indicator-color-dark: #c4c9e6;
+$form-valid-color-dark: $portal-teal;
+$form-valid-border-color-dark: $portal-teal;
+$form-invalid-color-dark: $portal-rose;
+$form-invalid-border-color-dark: $portal-rose;
+$primary-text-emphasis-dark: $portal-violet-light;
+$info-text-emphasis-dark: $portal-cyan-light;
+$success-text-emphasis-dark: $portal-teal-light;
+$warning-text-emphasis-dark: $portal-amber-light;
+$danger-text-emphasis-dark: $portal-rose-light;

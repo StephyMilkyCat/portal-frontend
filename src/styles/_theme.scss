@@ -1,0 +1,5 @@
+// The one module a component stylesheet loads: `@use "theme" as *;` gives it the palette
+// (variables.scss) and the Sass mixins and functions (mixins.scss). It emits no CSS.
+// src/styles is on the Sass include path (stylePreprocessorOptions in angular.json).
+@forward "variables";
+@forward "mixins";

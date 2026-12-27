@@ -1,0 +1,21 @@
+@use "theme" as *;
+
+// Same corner radius as the rounded favicon and app icons.
+:host {
+  flex: none;
+  overflow: hidden;
+  border-radius: 22.5%;
+  background: $portal-well;
+  box-shadow: 0 0 0 1px rgba($portal-line, 0.18);
+}
+:host(.glow) {
+  box-shadow:
+    0 0 0 1px rgba($portal-line, 0.18),
+    0 6px 20px rgba($portal-violet, 0.35);
+}
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

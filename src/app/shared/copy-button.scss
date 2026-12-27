@@ -1,0 +1,7 @@
+@use "theme" as *;
+
+.copied {
+  color: $portal-teal-light !important;
+  border-color: rgba($portal-teal, 0.6) !important;
+  box-shadow: 0 0 18px -4px rgba($portal-teal, 0.8);
+}

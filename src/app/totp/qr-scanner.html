@@ -1,0 +1,99 @@
+<div
+  class="scanner"
+  [class.dragging]="dragging()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragging.set(false)"
+  (drop)="onDrop($event)"
+>
+  <div class="viewport">
+    @switch (state()) {
+      @case ('scanning') {
+        <video #video class="feed" playsinline muted></video>
+        <div class="mask" aria-hidden="true">
+          <div class="frame">
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+            <div class="laser"></div>
+          </div>
+        </div>
+        <div class="status chip"><span class="live-dot"></span> Looking for a QR code…</div>
+      }
+      @case ('starting') {
+        <div class="screen">
+          <div class="spinner-border text-primary mb-3" role="status"></div>
+          <div class="text-body-secondary">Starting the camera…</div>
+        </div>
+      }
+      @case ('found') {
+        <div class="screen found">
+          <div class="success-badge"><i class="bi bi-check-lg"></i></div>
+          <div class="fw-semibold mt-3">QR code captured</div>
+          <button type="button" class="btn btn-sm btn-glass mt-3" (click)="reset()">
+            <i class="bi bi-arrow-repeat me-1"></i> Scan another
+          </button>
+        </div>
+      }
+      @case ('error') {
+        <div class="screen">
+          <div class="icon-tile floating tone-rose mb-3"><i class="bi bi-camera-video-off"></i></div>
+          <div class="text-body-secondary px-4 text-center">{{ error() }}</div>
+          <button type="button" class="btn btn-sm btn-glass mt-3" (click)="start()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Try again
+          </button>
+        </div>
+      }
+      @default {
+        <div class="screen">
+          <div class="icon-tile floating mb-3"><i class="bi bi-qr-code-scan"></i></div>
+          <div class="h5 mb-1">Scan a QR code</div>
+          <div class="text-body-secondary small mb-4 px-3 text-center">
+            Use your camera, or drop, paste <kbd>Ctrl</kbd> <kbd>V</kbd> or upload a screenshot.
+          </div>
+          <button type="button" class="btn btn-gradient px-4" (click)="start()">
+            <i class="bi bi-camera me-2"></i> Start camera
+          </button>
+        </div>
+      }
+    }
+
+    @if (decoding()) {
+      <div class="decoding"><div class="spinner-border spinner-border-sm me-2"></div> Reading image…</div>
+    }
+    @if (hint(); as message) {
+      <div class="hint rise-in"><i class="bi bi-info-circle me-2"></i>{{ message }}</div>
+    }
+    @if (dragging()) {
+      <div class="drop-overlay"><i class="bi bi-image fs-1 mb-2"></i> Drop the image to scan it</div>
+    }
+  </div>
+
+  <div class="toolbar">
+    <label class="btn btn-glass btn-sm mb-0">
+      <i class="bi bi-image me-1"></i> Upload image
+      <input type="file" accept="image/*" class="d-none" (change)="onFileSelected($event)" />
+    </label>
+
+    @if (state() === 'scanning') {
+      @if (cameras().length > 1) {
+        <select
+          class="form-select form-select-sm w-auto"
+          aria-label="Camera"
+          [value]="cameraId()"
+          (change)="switchCamera($any($event.target).value)"
+        >
+          @for (camera of cameras(); track camera.deviceId; let i = $index) {
+            <option [value]="camera.deviceId">{{ camera.label || 'Camera ' + (i + 1) }}</option>
+          }
+        </select>
+      }
+      @if (torchAvailable()) {
+        <button type="button" class="btn btn-glass btn-sm" [class.active]="torchOn()" (click)="toggleTorch()">
+          <i class="bi" [class.bi-lightbulb]="!torchOn()" [class.bi-lightbulb-fill]="torchOn()"></i>
+        </button>
+      }
+      <button type="button" class="btn btn-glass btn-sm ms-auto" (click)="stop()">
+        <i class="bi bi-stop-circle me-1"></i> Stop
+      </button>
+    }
+  </div>
+</div>

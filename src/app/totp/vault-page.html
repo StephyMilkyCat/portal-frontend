@@ -1,0 +1,180 @@
+<header class="page-header">
+  <div class="me-auto">
+    <div class="eyebrow mb-2"><i class="bi bi-safe2 me-1"></i> Your vault</div>
+    <h1 class="page-title mb-0">Authenticator <span class="text-gradient">secrets</span></h1>
+  </div>
+  <a routerLink="/vault/new" class="btn btn-gradient px-4">
+    <i class="bi bi-qr-code-scan me-2"></i> Add secret
+  </a>
+</header>
+
+<section class="stats row g-3 mb-4 stagger">
+  @let s = stats();
+  <div class="col-6 col-xl-3" style="--i: 0">
+    <div class="tile glass h-100">
+      <span class="icon-box tone-violet"><i class="bi bi-shield-lock"></i></span>
+      <div>
+        <div class="stat-value tabular-nums">{{ s.total }}</div>
+        <div class="stat-label">Secrets</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3" style="--i: 1">
+    <div class="tile glass h-100">
+      <span class="icon-box tone-cyan"><i class="bi bi-clock-history"></i></span>
+      <div>
+        <div class="stat-value tabular-nums">{{ s.totp }}</div>
+        <div class="stat-label">Time-based</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3" style="--i: 2">
+    <div class="tile glass h-100">
+      <span class="icon-box tone-pink"><i class="bi bi-123"></i></span>
+      <div>
+        <div class="stat-value tabular-nums">{{ s.hotp }}</div>
+        <div class="stat-label">Counter-based</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3" style="--i: 3">
+    <div class="tile glass h-100">
+      <span class="icon-box tone-teal"><i class="bi bi-life-preserver"></i></span>
+      <div>
+        <div class="stat-value tabular-nums">{{ s.codesUnused }}<small class="text-body-secondary"> / {{ s.codesTotal }}</small></div>
+        <div class="stat-label">Recovery codes left</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="toolbar d-flex flex-wrap gap-2 align-items-center mb-4">
+  <div class="search flex-grow-1">
+    <i class="bi bi-search"></i>
+    <input
+      type="search"
+      class="form-control"
+      placeholder="Search issuer, account or description…"
+      aria-label="Search secrets"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+    />
+  </div>
+  <div class="nav nav-pills nav-pills-glass flex-nowrap overflow-auto">
+    @for (item of filters; track item.id) {
+      <button type="button" class="nav-link" [class.active]="filter() === item.id" (click)="filter.set(item.id)">
+        <i class="bi" [class]="item.icon"></i><span class="d-none d-sm-inline">{{ item.label }}</span>
+      </button>
+    }
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <label for="vault-sort" class="small text-body-secondary text-nowrap mb-0">Sort by</label>
+    <select id="vault-sort" class="form-select w-auto" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+      <option value="name">Issuer</option>
+      <option value="recent">Recently changed</option>
+    </select>
+  </div>
+</section>
+
+@if (loading()) {
+  <div class="row g-3">
+    @for (i of skeletons; track i) {
+      <div class="col-sm-6 col-xxl-4">
+        <div class="secret-card glass p-4">
+          <div class="d-flex gap-3 align-items-center mb-4">
+            <div class="skeleton skeleton-avatar"></div>
+            <div class="flex-grow-1">
+              <div class="skeleton skeleton-title w-75 mb-2"></div>
+              <div class="skeleton skeleton-text w-50"></div>
+            </div>
+          </div>
+          <div class="skeleton skeleton-text"></div>
+        </div>
+      </div>
+    }
+  </div>
+} @else if (error(); as message) {
+  <div class="glass empty-state rise-in">
+    <div class="icon-tile icon-tile-lg floating tone-rose mx-auto mb-4"><i class="bi bi-cloud-slash"></i></div>
+    <h2 class="h4">The vault could not be loaded</h2>
+    <p class="text-body-secondary">{{ message }}</p>
+    <button type="button" class="btn btn-glass" (click)="load()"><i class="bi bi-arrow-clockwise me-2"></i>Try again</button>
+  </div>
+} @else if (!secrets().length) {
+  <div class="glass empty-state rise-in">
+    <div class="icon-tile icon-tile-lg floating mx-auto mb-4"><i class="bi bi-qr-code-scan"></i></div>
+    <h2 class="h3 mb-2">Your vault is empty</h2>
+    <p class="text-body-secondary mb-4">
+      Scan the QR code a service shows when you turn on two-factor authentication, and keep its recovery codes with it.
+    </p>
+    <a routerLink="/vault/new" class="btn btn-gradient px-4"><i class="bi bi-camera me-2"></i>Scan your first QR code</a>
+  </div>
+} @else if (!visible().length) {
+  <div class="glass empty-state rise-in">
+    <div class="icon-tile icon-tile-lg floating mx-auto mb-4"><i class="bi bi-search"></i></div>
+    <h2 class="h4">No secrets match</h2>
+    <p class="text-body-secondary mb-0">Try another search or filter.</p>
+  </div>
+} @else {
+  <div class="row g-3 stagger">
+    @for (secret of visible(); track secret.id; let i = $index) {
+      <div class="col-sm-6 col-xxl-4" [style.--i]="i">
+        <article
+          class="secret-card glass glow-card interactive p-4 h-100"
+          tabindex="0"
+          role="link"
+          [attr.aria-label]="displayIssuer(secret) + ', ' + secret.accountName"
+          (click)="open(secret)"
+          (keydown.enter)="open(secret)"
+        >
+          <div class="d-flex gap-3 align-items-center">
+            <app-avatar [name]="displayIssuer(secret)" [imageUrl]="secret.imageUrl" [size]="52" />
+            <div class="min-w-0 flex-grow-1">
+              <div class="fw-semibold fs-6 text-truncate">{{ displayIssuer(secret) }}</div>
+              <div class="text-body-secondary small text-truncate">{{ secret.accountName }}</div>
+            </div>
+            <i class="bi bi-chevron-right text-body-secondary card-arrow"></i>
+          </div>
+          @if (secret.description) {
+            <p class="small text-body-tertiary text-truncate mt-3 mb-0" [title]="secret.description">{{ secret.description }}</p>
+          }
+
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <span class="badge" [class.badge-soft-info]="secret.type === 'totp'" [class.badge-soft-pink]="secret.type === 'hotp'">
+              {{ secret.type.toUpperCase() }}
+            </span>
+            <span class="chip">{{ secret.algorithm }}</span>
+            <span class="chip">{{ secret.digits }} digits</span>
+            @if (secret.type === 'totp') {
+              <span class="chip"><i class="bi bi-stopwatch"></i>{{ secret.period }}s</span>
+            } @else {
+              <span class="chip"><i class="bi bi-hash"></i>{{ secret.counter }}</span>
+            }
+          </div>
+
+          <div class="mt-4">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-body-secondary"><i class="bi bi-life-preserver me-1"></i>Recovery codes</span>
+              @if (secret.recoveryCodesTotal) {
+                <span class="tabular-nums" [class.text-warning]="secret.recoveryCodesUnused <= 2">
+                  {{ secret.recoveryCodesUnused }} / {{ secret.recoveryCodesTotal }} left
+                </span>
+              } @else {
+                <span class="text-body-tertiary">none stored</span>
+              }
+            </div>
+            <div class="progress">
+              <div class="progress-bar" [style.width.%]="codesPercent(secret)"></div>
+            </div>
+          </div>
+
+          <div class="small text-body-tertiary mt-3" [title]="secret.updatedAtUtc | dateTime: 'long'">
+            <i class="bi bi-clock me-1"></i>Updated {{ secret.updatedAtUtc | relativeTime }}
+          </div>
+        </article>
+      </div>
+    }
+  </div>
+}
+
+<a routerLink="/vault/new" class="fab btn btn-gradient d-lg-none" aria-label="Add secret"><i class="bi bi-plus-lg"></i></a>

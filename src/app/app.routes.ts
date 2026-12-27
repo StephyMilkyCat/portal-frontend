@@ -1,0 +1,52 @@
+import { Routes } from '@angular/router';
+
+import { adminGuard, authGuard, guestGuard } from './core/auth/guards';
+import { Shell } from './layout/shell';
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    title: 'Sign in',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: '',
+    component: Shell,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        title: 'Home',
+        loadComponent: () => import('./home/home-page').then((m) => m.HomePage),
+      },
+      {
+        path: 'vault',
+        title: 'Vault',
+        loadComponent: () => import('./totp/vault-page').then((m) => m.VaultPage),
+      },
+      {
+        path: 'vault/new',
+        title: 'Add a secret',
+        loadComponent: () => import('./totp/add-secret-page').then((m) => m.AddSecretPage),
+      },
+      {
+        path: 'vault/:id',
+        title: 'Secret',
+        loadComponent: () => import('./totp/secret-page').then((m) => m.SecretPage),
+      },
+      {
+        path: 'admin/users',
+        title: 'Users',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./admin/users-page').then((m) => m.UsersPage),
+      },
+    ],
+  },
+  {
+    path: '**',
+    title: 'Not found',
+    loadComponent: () => import('./layout/not-found-page').then((m) => m.NotFoundPage),
+  },
+];

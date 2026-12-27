@@ -1,0 +1,128 @@
+@use "theme" as *;
+
+.login {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+
+  @media (min-width: 992px) {
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+  animation: float 9s ease-in-out infinite;
+}
+
+.orb-1 {
+  width: 18rem;
+  height: 18rem;
+  top: 12%;
+  left: 52%;
+  background: radial-gradient(circle at 30% 30%, rgba($portal-violet-light, 0.55), rgba($portal-indigo, 0.08) 60%, transparent 70%);
+}
+
+.orb-2 {
+  width: 9rem;
+  height: 9rem;
+  bottom: 10%;
+  left: 8%;
+  background: radial-gradient(circle at 30% 30%, rgba($portal-cyan-light, 0.5), rgba($portal-cyan, 0.05) 60%, transparent 70%);
+  animation-delay: -3s;
+}
+
+.orb-3 {
+  width: 5rem;
+  height: 5rem;
+  top: 8%;
+  right: 6%;
+  background: radial-gradient(circle at 30% 30%, rgba($portal-pink-light, 0.55), transparent 70%);
+  animation-delay: -6s;
+}
+
+.hero {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4rem clamp(2rem, 6vw, 7rem);
+}
+
+.hero .lead {
+  max-width: 34rem;
+}
+
+.features li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  max-width: 30rem;
+  margin-bottom: 1.25rem;
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+}
+
+// Rises in with .rise-in and shakes with .shake (animations.scss).
+.login-card {
+  position: relative;
+  width: min(100%, 27rem);
+  padding: clamp(1.75rem, 5vw, 2.75rem);
+  border-radius: 1.75rem;
+
+  // A rotating conic halo on the card's edge.
+  &::before {
+    @include gradient-border(
+      conic-gradient(from var(--halo-angle, 0deg), transparent 0 60%, $portal-violet 75%, $portal-cyan 85%, transparent 95%),
+      $inset: -1px
+    );
+    z-index: -1;
+    animation: halo 6s linear infinite;
+  }
+}
+
+@property --halo-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes halo {
+  to {
+    --halo-angle: 360deg;
+  }
+}
+
+.password-group {
+  .form-floating > .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+}
+
+.caps {
+  min-height: 1.25rem;
+  color: $portal-amber-light;
+  opacity: 0;
+  transition: opacity 200ms ease;
+
+  &.visible {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .login-card::before {
+    animation: none;
+  }
+}

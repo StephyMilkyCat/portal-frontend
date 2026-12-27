@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <title>Milky Cat</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Milky Cat: an encrypted vault for one-time-password secrets and recovery codes." />
+    <meta name="theme-color" content="#05060f" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="no-referrer" />
+    <!--
+      Content-Security-Policy. connect-src must list the API origins from config/development/config.json
+      and config/production/config.json: update it when either changes. 'wasm-unsafe-eval' lets the QR decoder's
+      WebAssembly run; ws://localhost:* is only for the development server's live reload.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' http://localhost:3000 https://*.portal.stephy.cat ws://localhost:*; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+    />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Portal" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <style>
+      /* Shown until Angular renders: the logo breathing on the app background. */
+      html,
+      body {
+        margin: 0;
+        background: #05060f;
+      }
+      .splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(800px 400px at 50% 40%, rgba(99, 102, 241, 0.25), transparent 70%), #05060f;
+        color: #dbe0f5;
+        font: 600 14px/1.4 system-ui, sans-serif;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+      /* The same cat photo and corner radius as the app icons and <app-brand-logo>. */
+      .splash img {
+        width: 84px;
+        height: 84px;
+        display: block;
+        margin: 0 auto 18px;
+        object-fit: cover;
+        border-radius: 22.5%;
+        background: #080a1a;
+        box-shadow:
+          0 0 0 1px rgba(148, 163, 255, 0.18),
+          0 0 28px rgba(139, 92, 246, 0.7);
+        animation: splash-breathe 1.6s ease-in-out infinite;
+      }
+      @keyframes splash-breathe {
+        50% {
+          transform: scale(1.08);
+          box-shadow:
+            0 0 0 1px rgba(148, 163, 255, 0.18),
+            0 0 40px rgba(34, 211, 238, 0.7);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash img {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <app-root>
+      <div class="splash">
+        <div>
+          <img src="images/brand-logo.webp" alt="" width="84" height="84" />
+          Milky Cat
+        </div>
+      </div>
+    </app-root>
+    <noscript>Milky Cat needs JavaScript. Please enable it to continue.</noscript>
+  </body>
+</html>

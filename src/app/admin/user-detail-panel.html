@@ -1,0 +1,124 @@
+@if (user(); as u) {
+  <div class="offcanvas-header px-4 pt-4 pb-3 align-items-start">
+    <div class="d-flex align-items-center gap-3 min-w-0">
+      <app-avatar [name]="avatarName(u)" [imageUrl]="u.avatarUrl" [size]="56" [round]="true" />
+      <div class="min-w-0">
+        <h2 class="h4 mb-0 text-truncate">{{ fullName(u) }}</h2>
+        <div class="small text-body-secondary font-mono text-truncate mb-1">{{ u.userName }}</div>
+        <div class="d-flex flex-wrap gap-1">
+          @if (u.role === 'administrator') {
+            <span class="badge badge-soft-warning"><i class="bi bi-stars me-1"></i>{{ roleLabel(u.role) }}</span>
+          } @else {
+            <span class="badge badge-soft-secondary">{{ roleLabel(u.role) }}</span>
+          }
+          @if (!u.isActive) {
+            <span class="badge badge-soft-secondary">Inactive</span>
+          } @else if (u.isLockedOut) {
+            <span class="badge badge-soft-danger"><i class="bi bi-lock-fill me-1"></i>Locked</span>
+          } @else {
+            <span class="badge badge-soft-success">Active</span>
+          }
+        </div>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-1">
+      <button type="button" class="btn btn-glass btn-icon btn-sm" ngbTooltip="Edit user" aria-label="Edit user" (click)="edit()">
+        <i class="bi bi-pencil"></i>
+      </button>
+      <button type="button" class="btn-close ms-1" aria-label="Close" (click)="panel.dismiss()"></button>
+    </div>
+  </div>
+
+  <div class="offcanvas-body px-4 pt-0">
+    <div class="facts glass mb-4">
+      <div><span>Sign-ins</span><strong class="tabular-nums">{{ u.loginCount }}</strong></div>
+      <div><span>Live sessions</span><strong class="tabular-nums">{{ u.liveSessions }}</strong></div>
+      <div><span>Secrets</span><strong class="tabular-nums">{{ u.totpSecrets }}</strong></div>
+      <div><span>Failed attempts</span><strong class="tabular-nums">{{ u.failedLoginCount }}</strong></div>
+      <div class="wide"><span>Time zone</span><strong [class.fw-normal]="!u.timezone" [class.text-body-secondary]="!u.timezone">{{ timeZoneLabel(u.timezone) }}</strong></div>
+      <div class="wide"><span>Last sign-in</span><strong [title]="u.lastLoginAtUtc ? (u.lastLoginAtUtc | dateTime: 'long') : ''">{{ u.lastLoginAtUtc | relativeTime }}<small class="text-body-secondary"> {{ u.lastLoginIp ? '· ' + u.lastLoginIp : '' }}</small></strong></div>
+      <div class="wide"><span>Password changed</span><strong [title]="u.passwordChangedAtUtc | dateTime: 'long'">{{ u.passwordChangedAtUtc | relativeTime }}</strong></div>
+      <div class="wide"><span>Member since</span><strong [title]="u.createdAtUtc | dateTime: 'long'">{{ u.createdAtUtc | dateTime: 'mediumDate' }}</strong></div>
+    </div>
+
+    @if (error(); as message) {
+      <div class="alert alert-danger small">{{ message }}</div>
+    }
+
+    <ul ngbNav #nav="ngbNav" class="nav-pills nav-pills-glass mb-3" [(activeId)]="tab">
+      <li ngbNavItem="sessions">
+        <button ngbNavLink type="button"><i class="bi bi-display"></i> Sessions</button>
+        <ng-template ngbNavContent>
+          @if (loadingSessions()) {
+            <div class="text-center py-4"><div class="spinner-border text-primary"></div></div>
+          } @else {
+            <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+              @for (session of sessions(); track session.id) {
+                @let ua = describeUserAgent(session.userAgent);
+                @let status = sessionStatus(session);
+                <li class="session glass" [class.dim]="!session.isLive">
+                  <div class="session-icon"><i class="bi" [class]="ua.browserIcon"></i></div>
+                  <div class="min-w-0 flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <span class="fw-semibold">{{ ua.browser }} on {{ ua.os }}</span>
+                      <span class="badge" [class]="status.css">{{ status.label }}</span>
+                      @if (session.isCurrent) {
+                        <span class="badge badge-soft-primary">This session</span>
+                      }
+                    </div>
+                    <div class="small text-body-secondary">
+                      <i class="bi" [class]="ua.osIcon"></i> {{ session.ipAddress ?? 'unknown IP' }}
+                      · <span [title]="session.issuedAtUtc | dateTime: 'long'">signed in {{ session.issuedAtUtc | relativeTime }}</span>
+                      @if (session.refreshCount) {
+                        · refreshed {{ session.refreshCount }}×, last {{ session.lastRefreshedAtUtc | relativeTime }}
+                      }
+                    </div>
+                  </div>
+                  @if (session.isLive) {
+                    <button type="button" class="btn btn-sm btn-glass" ngbTooltip="Revoke" aria-label="Revoke session" (click)="revoke(session)">
+                      <i class="bi bi-slash-circle"></i>
+                    </button>
+                  }
+                </li>
+              } @empty {
+                <li class="text-center text-body-secondary py-4">No sessions yet.</li>
+              }
+            </ul>
+          }
+        </ng-template>
+      </li>
+      <li ngbNavItem="activity">
+        <button ngbNavLink type="button"><i class="bi bi-activity"></i> Activity</button>
+        <ng-template ngbNavContent>
+          <ol class="timeline list-unstyled mb-0">
+            @for (activity of activities(); track activity.id) {
+              @let a = describeActivity(activity);
+              <li class="event">
+                <span class="event-icon" [class]="'tone-' + a.tone"><i class="bi" [class]="a.icon"></i></span>
+                <div class="min-w-0">
+                  <div class="fw-medium">{{ a.label }}</div>
+                  <div class="small text-body-secondary" [title]="activity.occurredAtUtc | dateTime: 'long'">
+                    {{ activity.occurredAtUtc | relativeTime }}
+                    @if (activity.ipAddress) {
+                      · {{ activity.ipAddress }}
+                    }
+                  </div>
+                </div>
+              </li>
+            } @empty {
+              @if (!loadingActivities()) {
+                <li class="text-center text-body-secondary py-4">No activity yet.</li>
+              }
+            }
+          </ol>
+          @if (loadingActivities()) {
+            <div class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary"></div></div>
+          } @else if (moreActivities()) {
+            <button type="button" class="btn btn-glass w-100 mt-3" (click)="loadActivities(true)">Load older activity</button>
+          }
+        </ng-template>
+      </li>
+    </ul>
+    <div [ngbNavOutlet]="nav"></div>
+  </div>
+}

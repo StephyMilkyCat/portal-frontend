@@ -1,0 +1,22 @@
+// Tiles, icon boxes, icon tiles, the search box, skeletons, empty states and the hover arrow of a
+// card are shared: see src/styles.
+@use "theme" as *;
+
+.secret-card {
+  border-radius: 1.4rem;
+}
+
+.skeleton-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+// The floating "add" button on small screens.
+.fab {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 1030;
+  @include icon-square(3.75rem, 50%, 1.6rem);
+}

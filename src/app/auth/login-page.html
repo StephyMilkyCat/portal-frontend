@@ -1,0 +1,133 @@
+<main class="login">
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <section class="hero d-none d-lg-flex">
+    <div class="d-flex align-items-center gap-3 mb-5 rise-in">
+      <app-brand-logo [size]="52" />
+      <div>
+        <div class="fw-bold fs-5 lh-1">Milky Cat</div>
+        <div class="eyebrow mt-1">Admin Console</div>
+      </div>
+    </div>
+
+    <h1 class="display-title display-3 mb-4 rise-in delay-1">
+      Your own corner,<br />
+      <span class="text-gradient">beautifully kept.</span>
+    </h1>
+    <p class="lead text-body-secondary mb-5 rise-in delay-2">
+      One private, secure home for your tools and your data, on every device you use.
+    </p>
+
+    <app-clock class="glass rise-in delay-3" />
+
+    <ul class="features list-unstyled stagger mt-5">
+      @for (feature of features; track feature.title; let i = $index) {
+        <li [style.--i]="i + 4">
+          <span class="icon-box tone-violet"><i class="bi" [class]="feature.icon"></i></span>
+          <div>
+            <div class="fw-semibold">{{ feature.title }}</div>
+            <div class="small text-body-secondary">{{ feature.text }}</div>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="panel">
+    <form class="login-card glass rise-in" [class.shake]="shake()" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="text-center mb-4">
+        <app-brand-logo class="mb-3" [size]="64" />
+        <h2 class="h3 mb-1">Welcome back</h2>
+        <p class="text-body-secondary mb-0">Sign in to continue to Milky Cat.</p>
+      </div>
+
+      @if (notice(); as message) {
+        <div class="alert alert-info d-flex align-items-center gap-2 py-2" role="status">
+          <i class="bi bi-hourglass-split"></i>
+          <span class="flex-grow-1 small">{{ message }}</span>
+          <button type="button" class="btn-close small" aria-label="Dismiss" (click)="dismissNotice()"></button>
+        </div>
+      }
+
+      @if (error(); as message) {
+        <div class="alert alert-danger d-flex align-items-center gap-2 py-2 rise-in" role="alert">
+          <i class="bi bi-exclamation-octagon"></i>
+          <span class="small">{{ message }}</span>
+        </div>
+      }
+
+      <div class="form-floating mb-3">
+        <input
+          id="userName"
+          class="form-control"
+          formControlName="userName"
+          placeholder="User name"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          autofocus
+          [class.is-invalid]="attempted() && form.controls.userName.invalid"
+        />
+        <label for="userName"><i class="bi bi-person me-2"></i>User name</label>
+      </div>
+
+      <div class="input-group mb-2 password-group">
+        <div class="form-floating">
+          <input
+            id="password"
+            class="form-control"
+            formControlName="password"
+            placeholder="Password"
+            autocomplete="current-password"
+            [type]="showPassword() ? 'text' : 'password'"
+            [class.is-invalid]="attempted() && form.controls.password.invalid"
+            (keydown)="trackCapsLock($event)"
+            (keyup)="trackCapsLock($event)"
+          />
+          <label for="password"><i class="bi bi-key me-2"></i>Password</label>
+        </div>
+        <button
+          type="button"
+          class="btn btn-glass px-3"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          (click)="showPassword.set(!showPassword())"
+        >
+          <i class="bi" [class.bi-eye]="!showPassword()" [class.bi-eye-slash]="showPassword()"></i>
+        </button>
+      </div>
+
+      <div class="caps small mb-3" [class.visible]="capsLock()" aria-live="polite">
+        @if (capsLock()) {
+          <i class="bi bi-capslock-fill me-1"></i> Caps Lock is on
+        }
+      </div>
+
+      <button type="submit" class="btn btn-gradient w-100" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span> Unlocking…
+        } @else {
+          Sign in <i class="bi bi-arrow-right ms-1"></i>
+        }
+      </button>
+
+      <div class="d-flex align-items-center justify-content-between mt-4 small text-body-secondary">
+        <span class="d-flex align-items-center gap-2">
+          @if (pwa.online()) {
+            <span class="live-dot"></span> Connected
+          } @else {
+            <i class="bi bi-wifi-off text-warning"></i> Offline
+          }
+        </span>
+        @if (pwa.canInstall()) {
+          <button type="button" class="btn btn-sm btn-glass" (click)="pwa.install()">
+            <i class="bi bi-download me-1"></i> Install app
+          </button>
+        } @else {
+          <span><i class="bi bi-shield-lock-fill me-1"></i>Private &amp; secure</span>
+        }
+      </div>
+    </form>
+  </section>
+</main>

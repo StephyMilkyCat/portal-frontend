@@ -1,0 +1,16 @@
+// Page header, tiles, glow cards, icon boxes, tones and skeletons are shared: see src/styles.
+@use "theme" as *;
+
+// A shortcut is a .tile that links: no link colour or underline.
+a.tile {
+  color: inherit;
+  text-decoration: none;
+}
+
+// A dashed outline where a future card will go.
+.upcoming {
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  border: 1px dashed rgba($portal-line, 0.25);
+  background: rgba(255, 255, 255, 0.02);
+}
