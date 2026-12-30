@@ -415,7 +415,8 @@ export class AddRefuelPage {
           ? `Last tank (${formatDateTime(completed.refuelledAtUtc, 'mediumDate', UK_ZONE)}): ${economy}`
           : `${created.vehicle.registration} · ${stationName(created.station)} · ${formatPounds(created.finalAmount)}`,
       );
-      await this.router.navigate(['/refuels']);
+      // In place of the form, so going back does not return to it.
+      await this.router.navigate(['/refuels'], { replaceUrl: true });
     } catch (error) {
       const apiError = ApiError.from(error);
       if (apiError.status === 409 && apiError.problem.currentPrice) {

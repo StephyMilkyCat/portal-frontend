@@ -217,7 +217,8 @@ export class SecretPage {
     try {
       await this.api.delete(secret.id);
       this.toasts.success('Secret deleted', `${displayIssuer(secret)} was removed from your vault.`);
-      await this.router.navigate(['/vault']);
+      // In place of the deleted secret's page, so going back does not return to it.
+      await this.router.navigate(['/vault'], { replaceUrl: true });
     } catch (error) {
       this.toasts.error('Delete failed', ApiError.from(error).message);
     }

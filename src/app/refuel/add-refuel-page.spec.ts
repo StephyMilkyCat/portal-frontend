@@ -278,7 +278,7 @@ describe('log a refuel', () => {
       rangeAfterRefuel: 455,
     });
     expect(view.toasts.success).toHaveBeenCalled();
-    expect(view.navigate).toHaveBeenCalledWith(['/refuels']);
+    expect(view.navigate).toHaveBeenCalledWith(['/refuels'], { replaceUrl: true });
   });
 
   it('does not save until every reading is valid, and says what is wrong', async () => {

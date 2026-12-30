@@ -6,7 +6,7 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
 - **Sign in** against `POST /auth/login`. Tokens are refreshed automatically; a Web Lock makes sure only one
   tab refreshes at a time, because the API ends the whole session if a refresh token is presented twice.
   Signing in lands on the home page, or on the page that sent you to sign in.
-- **Home** (`/`): a greeting in your time zone, a clock, shortcuts (Vault, Add a secret, Refuels, and Users for
+- **Home** (`/`): a greeting in your time zone, a clock, shortcuts (Refuels, Vault, and Users for
   administrators) and placeholder cards for what is to come.
 - **Vault** (`/vault`): every TOTP/HOTP secret with recovery-code counts, search and filters.
 - **Secret** (`/vault/:id`): the live one-time code (computed in the browser with Web Crypto, with a
@@ -42,6 +42,8 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
   none, on the 24-hour clock. See [Time zones](#time-zones).
 - **Phones with a notch**: the layout keeps clear of the notch or Dynamic Island, the status bar and the
   home indicator, in the browser and installed. See [The safe area](#the-safe-area).
+- **Phones**: breadcrumbs above every page, a back chevron in the top bar (but on Home), and pull to
+  reload. See [On phones](#on-phones).
 
 ## Requirements
 
@@ -54,7 +56,7 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
 ```bash
 pnpm install          # dependencies
 pnpm start            # dev server on http://localhost:4200 (no service worker)
-pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones (and UK wall times), profile rules, refuel amounts, distances and fuel economy, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, live code, station map (Leaflet, GPS mocked), log-a-refuel and refuels pages, and the decimal places of number inputs
+pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones (and UK wall times), profile rules, refuel amounts, distances and fuel economy, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, live code, station map (Leaflet, GPS mocked), log-a-refuel and refuels pages, the decimal places of number inputs, and on phones the breadcrumbs, back and pull to reload
 pnpm build            # production build in dist/portal/browser, using the production API
 pnpm preview          # production build served on http://localhost:8080, with the service worker, using the local API
 ```
@@ -155,6 +157,24 @@ with them: the top bar's glass runs up behind the status bar while its buttons s
 sidebar, the page's padding, off-canvas menus, modals, toasts, the update banner, the floating add button,
 the sticky summary and the sign-in page allow for it too. A new fixed or sticky part needs the same.
 
+## On phones
+
+Below `lg` the shell has a top bar instead of the sidebar, and with it:
+
+- **Breadcrumbs** above the page: Home, the pages above this one, then this page
+  (`src/app/layout/page-trail.ts`). A route names its parent with `data.parent`, a sibling route's path
+  (`refuels/new` → `refuels`); without one, its parent is Home. A new sub-page needs its `data.parent`.
+- **Back**: a chevron at the left of the top bar, on every page but Home. It goes back to the previous
+  page in the tab's history (by the Navigation API; a list's filters and pages, and the sign-in page, are
+  not pages to go back to), and up to the parent when there is none or the browser cannot tell. The pages'
+  own "← Vault" links are hidden on phones. Forms that save, and deleting a secret, replace their entry
+  in the history, so going back does not return to them.
+- **Pull to reload** (`src/app/layout/pull-to-refresh.ts`): with the page scrolled to the top, pulling it
+  down brings a reload icon out from under the top bar; let go once it has come far enough and the page
+  reloads. The page holds still meanwhile, so the browser's own pull to refresh (a tab's; the installed
+  app has none) gives way to it. Touches on the map, in dialogs and menus, or in an area scrolled down are
+  left alone.
+
 ## Avatars
 
 An avatar is an `https` URL. The API downloads it when it is set and accepts only a JPEG, PNG, GIF or
@@ -170,7 +190,7 @@ when the image cannot be loaded. The Content-Security-Policy allows images from 
 | `src/app/core/` | Runtime config, API client (unwraps the `{success, data}` envelope, Problem Details errors), auth service, interceptor and guards, time zone service and date formatting, PWA service (install prompt, updates, offline), toasts, confirm dialog |
 | `src/app/auth/` | The login page |
 | `src/app/home/` | The home page (`/`) |
-| `src/app/layout/` | The signed-in shell (sidebar, mobile off-canvas menu) and the 404 page |
+| `src/app/layout/` | The signed-in shell (sidebar; on phones a top bar with back, the off-canvas menu and pull to reload, and breadcrumbs), its page trail and the 404 page |
 | `src/app/totp/` | Vault, secret detail, add-secret page, QR scanner, live code, manual-entry form, modals |
 | `src/app/totp/otp/` | Base32, HOTP/TOTP generation and the `otpauth://` parser used for previews |
 | `src/app/admin/` | User administration page, detail panel, create-user, edit-user and reset-password modals, the shared profile and role fields and their rules |

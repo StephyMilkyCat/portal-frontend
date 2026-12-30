@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { computeAmount, formatPence, formatPenceValue, formatPounds, parseDecimal } from './amount';
+import { computeAmount, formatMileage, formatPence, formatPenceValue, formatPounds, parseDecimal } from './amount';
 
 describe('refuel numbers', () => {
   it('reads decimals with at most two places', () => {
@@ -29,5 +29,9 @@ describe('refuel numbers', () => {
     expect(formatPounds(1234.5)).toBe('£1,234.50');
     expect([139.7, 140, 141.95].map(formatPence)).toEqual(['139.7p', '140.0p', '141.95p']);
     expect([139.7, 155, 141.95, 1234.5].map(formatPenceValue)).toEqual(['139.7', '155.0', '141.95', '1234.5']);
+  });
+
+  it('formats a mileage to at least one decimal', () => {
+    expect([45_210, 45_522.4, 45_522.45, 0].map(formatMileage)).toEqual(['45,210.0', '45,522.4', '45,522.45', '0.0']);
   });
 });

@@ -1,0 +1,58 @@
+@use "theme" as *;
+
+// Under the top bar, in the middle: the top bar is sticky, so it is the containing block.
+:host {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  pointer-events: none;
+}
+
+// Tucked behind the top bar's lower edge, and transparent, until the page is pulled.
+.pull {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  // Nearly opaque: a backdrop blur would not reach through the top bar's own.
+  background: rgba($portal-ink, 0.92);
+  border: 1px solid var(--portal-glass-border);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
+  color: var(--bs-secondary-color);
+  font-size: 1.2rem;
+  transform: translate(-50%, calc(var(--pull, 0px) - 100%));
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+
+  &.dragging {
+    transition: none;
+  }
+
+  &.ready,
+  &.reloading {
+    color: $portal-teal;
+    border-color: rgba($portal-teal, 0.5);
+  }
+
+  &.reloading i {
+    animation: pull-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes pull-spin {
+  from {
+    rotate: 0deg;
+  }
+
+  to {
+    rotate: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pull.reloading i {
+    animation: none;
+  }
+}

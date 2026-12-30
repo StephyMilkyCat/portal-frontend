@@ -41,6 +41,24 @@
   }
 }
 
+// Phones: the page's place in the hierarchy, above it.
+.crumbs .breadcrumb {
+  --bs-breadcrumb-divider: "\203A";
+  --bs-breadcrumb-divider-color: var(--bs-tertiary-color);
+  --bs-breadcrumb-item-active-color: var(--bs-body-color);
+  --bs-breadcrumb-margin-bottom: 1rem;
+  --bs-breadcrumb-font-size: 0.85rem;
+
+  a {
+    color: var(--bs-secondary-color);
+
+    &:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+  }
+}
+
 .brand {
   padding: 0 0.5rem;
 

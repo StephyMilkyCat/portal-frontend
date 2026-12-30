@@ -14,6 +14,8 @@ export const routes: Routes = [
     path: '',
     component: Shell,
     canActivate: [authGuard],
+    // A page's parent in the hierarchy (the breadcrumbs on phones) is data.parent, a sibling's path; Home is
+    // every page's root.
     children: [
       {
         path: '',
@@ -29,11 +31,13 @@ export const routes: Routes = [
       {
         path: 'vault/new',
         title: 'Add a secret',
+        data: { parent: 'vault' },
         loadComponent: () => import('./totp/add-secret-page').then((m) => m.AddSecretPage),
       },
       {
         path: 'vault/:id',
         title: 'Secret',
+        data: { parent: 'vault' },
         loadComponent: () => import('./totp/secret-page').then((m) => m.SecretPage),
       },
       {
@@ -44,6 +48,7 @@ export const routes: Routes = [
       {
         path: 'refuels/new',
         title: 'Log a refuel',
+        data: { parent: 'refuels' },
         loadComponent: () => import('./refuel/add-refuel-page').then((m) => m.AddRefuelPage),
       },
       {

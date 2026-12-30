@@ -11,11 +11,26 @@ import { Avatar } from '../shared/avatar';
 import { BrandLogo } from '../shared/brand-logo';
 import { VaultLock } from '../totp/vault-lock';
 import { VaultLockIndicator } from '../totp/vault-lock-indicator';
+import { PageTrail } from './page-trail';
+import { PullToRefresh } from './pull-to-refresh';
 
-/** The signed-in layout: sidebar navigation (an off-canvas menu on small screens) and the page. */
+/**
+ * The signed-in layout: sidebar navigation and the page. On phones, a top bar instead (back, the menu as an
+ * off-canvas panel, pull to reload) and the page's breadcrumbs above it.
+ */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, NgTemplateOutlet, NgbDropdownModule, Avatar, BrandLogo, VaultLockIndicator],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    NgTemplateOutlet,
+    NgbDropdownModule,
+    Avatar,
+    BrandLogo,
+    VaultLockIndicator,
+    PullToRefresh,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -25,6 +40,7 @@ export class Shell {
   protected readonly pwa = inject(PwaService);
   protected readonly zones = inject(TimeZoneService);
   protected readonly vault = inject(VaultLock);
+  protected readonly trail = inject(PageTrail);
   private readonly offcanvas = inject(NgbOffcanvas);
   protected readonly roleLabel = roleLabel;
 

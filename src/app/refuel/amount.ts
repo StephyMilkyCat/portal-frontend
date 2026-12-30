@@ -48,3 +48,10 @@ export function formatPenceValue(value: number): string {
 export function formatNumber(value: number, maxDecimals = 2): string {
   return value.toLocaleString('en-GB', { maximumFractionDigits: maxDecimals });
 }
+
+const mileage = new Intl.NumberFormat('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+/** "45,210.0", "45,522.4": an odometer reading, to at least one decimal (the refuels page's mileage). */
+export function formatMileage(value: number): string {
+  return mileage.format(value);
+}

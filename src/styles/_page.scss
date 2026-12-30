@@ -16,7 +16,7 @@
   @include font-size($h2-font-size);
 }
 
-// The "← Vault" link above a sub-page.
+// The "← Vault" link above a sub-page. Phones have the top bar's back button and the breadcrumbs instead.
 .back-link {
   display: inline-flex;
   align-items: center;
@@ -28,6 +28,10 @@
   &:hover {
     color: #fff;
     text-decoration: none;
+  }
+
+  @media (max-width: 991.98px) {
+    display: none;
   }
 }
 

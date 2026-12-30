@@ -43,9 +43,8 @@ export class HomePage {
   protected readonly name = computed(() => this.auth.profile()?.firstName?.trim() || this.auth.displayName());
 
   protected readonly shortcuts = computed<Shortcut[]>(() => [
-    { url: '/vault', icon: 'bi-safe2', tone: 'violet', title: 'Vault', text: 'Your authenticator secrets, live codes and recovery codes.' },
-    { url: '/vault/new', icon: 'bi-qr-code-scan', tone: 'cyan', title: 'Add a secret', text: 'Scan a QR code, paste an otpauth:// URI or type it in.' },
     { url: '/refuels', icon: 'bi-fuel-pump', tone: 'teal', title: 'Refuels', text: 'Your refuels: log one at the pump, browse by vehicle or month.' },
+    { url: '/vault', icon: 'bi-safe2', tone: 'violet', title: 'Vault', text: 'Your authenticator secrets, live codes and recovery codes.' },
     ...(this.auth.isAdmin()
       ? [{ url: '/admin/users', icon: 'bi-people', tone: 'amber', title: 'Users', text: 'Accounts, roles, sessions and activity.' }]
       : []),

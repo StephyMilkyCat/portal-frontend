@@ -4,19 +4,52 @@
   </aside>
 
   <header class="topbar glass-strong d-lg-none">
-    <a routerLink="/" class="d-flex align-items-center gap-2 text-decoration-none text-body">
-      <app-brand-logo [size]="32" />
-      <span class="fw-bold">Milky Cat</span>
-    </a>
+    <div class="d-flex align-items-center gap-2 min-w-0">
+      <!-- Back to the previous page, on every page but Home. -->
+      @if (trail.crumbs().length > 1) {
+        <button type="button" class="btn btn-glass btn-icon" aria-label="Back" (click)="trail.back()">
+          <i class="bi bi-chevron-left fs-5"></i>
+        </button>
+      }
+      <a routerLink="/" class="d-flex align-items-center gap-2 text-decoration-none text-body">
+        <app-brand-logo [size]="32" />
+        <span class="fw-bold">Milky Cat</span>
+      </a>
+    </div>
     <div class="d-flex align-items-center gap-2">
       <app-vault-lock-indicator />
       <button type="button" class="btn btn-glass btn-icon" aria-label="Open menu" (click)="openMenu(mobileMenu)">
         <i class="bi bi-list fs-4"></i>
       </button>
     </div>
+    <app-pull-to-refresh />
   </header>
 
   <main class="content">
+    <!-- Phones: the page's place in the hierarchy (the sidebar shows it from lg). -->
+    <nav class="crumbs d-lg-none" aria-label="Breadcrumb">
+      <ol class="breadcrumb">
+        @for (crumb of trail.crumbs(); track crumb.url; let first = $first, last = $last) {
+          @if (last) {
+            <li class="breadcrumb-item active" aria-current="page">
+              @if (first) {
+                <i class="bi bi-house-door me-1"></i>
+              }
+              {{ crumb.label }}
+            </li>
+          } @else {
+            <li class="breadcrumb-item">
+              <a [routerLink]="crumb.url">
+                @if (first) {
+                  <i class="bi bi-house-door me-1"></i>
+                }
+                {{ crumb.label }}
+              </a>
+            </li>
+          }
+        }
+      </ol>
+    </nav>
     @if (!pwa.online()) {
       <div class="offline glass rise-in" role="status">
         <i class="bi bi-wifi-off"></i>
@@ -47,6 +80,12 @@
       <i class="bi bi-house"></i> Home
     </a>
 
+    <div class="eyebrow px-3 mt-4 mb-1">Fuel</div>
+    <!-- Not exact: Refuels stays lit on /refuels/new, which has no item of its own. -->
+    <a class="nav-item-link" routerLink="/refuels" routerLinkActive="active" (click)="closeMenu()">
+      <i class="bi bi-fuel-pump"></i> Refuels
+    </a>
+
     <div class="eyebrow px-3 mt-4 mb-1">Vault</div>
     <!-- Not exact: Secrets stays lit on a secret's page and on /vault/new, which has no item of its own. -->
     <a class="nav-item-link" routerLink="/vault" routerLinkActive="active" (click)="closeMenu()">
@@ -58,12 +97,6 @@
         <app-vault-lock-indicator />
       </div>
     }
-
-    <div class="eyebrow px-3 mt-4 mb-1">Fuel</div>
-    <!-- Not exact: Refuels stays lit on /refuels/new, which has no item of its own. -->
-    <a class="nav-item-link" routerLink="/refuels" routerLinkActive="active" (click)="closeMenu()">
-      <i class="bi bi-fuel-pump"></i> Refuels
-    </a>
 
     @if (auth.isAdmin()) {
       <div class="eyebrow px-3 mt-4 mb-1">Administration</div>

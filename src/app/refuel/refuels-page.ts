@@ -8,9 +8,9 @@ import { ApiError } from '../core/api/api-error';
 import { formatDateTime } from '../core/time/time-zones';
 import { ConfirmService } from '../core/ui/confirm.service';
 import { ToastService } from '../core/ui/toast.service';
-import { formatNumber, formatPence, formatPounds } from './amount';
+import { formatMileage, formatNumber, formatPence, formatPounds } from './amount';
 import { ECONOMY_HELP, MISSING_HELP, PENDING_HELP, economyParts, economyState } from './fuel-economy';
-import { fuelCode, fuelLabel } from './fuel-labels';
+import { fuelLabel, fuelName } from './fuel-labels';
 import { RefuelApi } from './refuel-api';
 import {
   PAGE_SIZES,
@@ -56,10 +56,11 @@ export class RefuelsPage {
   protected readonly economyState = economyState;
   protected readonly economyParts = economyParts;
   protected readonly fuelLabel = fuelLabel;
-  protected readonly fuelCode = fuelCode;
+  protected readonly fuelName = fuelName;
   protected readonly formatPence = formatPence;
   protected readonly formatPounds = formatPounds;
   protected readonly formatNumber = formatNumber;
+  protected readonly formatMileage = formatMileage;
   protected readonly stationName = stationName;
   protected readonly addressLines = addressLines;
   protected readonly skeletons = [0, 1, 2, 3, 4];

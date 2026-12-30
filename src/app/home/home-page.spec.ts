@@ -38,17 +38,16 @@ describe('home page', () => {
     ]);
   });
 
-  it('greets by first name and links to the vault and the refuels', async () => {
+  it('greets by first name and links to the refuels and the vault', async () => {
     const view = await render({ userName: 'ada', firstName: 'Ada', role: 'user' });
     expect(view.title()).toMatch(/^Good (morning|afternoon|evening), Ada$/);
-    expect(view.shortcuts()).toEqual(['/vault', '/vault/new', '/refuels']);
+    expect(view.shortcuts()).toEqual(['/refuels', '/vault']);
   });
 
   it('adds the users page for administrators, and uses the user name until the profile loads', async () => {
     expect((await render({ userName: 'root', firstName: 'Root', role: 'administrator' })).shortcuts()).toEqual([
-      '/vault',
-      '/vault/new',
       '/refuels',
+      '/vault',
       '/admin/users',
     ]);
     TestBed.resetTestingModule();

@@ -103,7 +103,8 @@ export class AddSecretPage {
     try {
       const created = await this.api.create(input);
       this.toasts.success('Secret added', `${created.issuer || created.labelIssuer || created.accountName} is now in your vault.`);
-      await this.router.navigate(['/vault', created.id]);
+      // In place of the form, so going back does not return to it.
+      await this.router.navigate(['/vault', created.id], { replaceUrl: true });
     } catch (error) {
       const apiError = ApiError.from(error);
       if (this.source() === 'manual') applyServerErrors(this.form, apiError.fieldErrors);

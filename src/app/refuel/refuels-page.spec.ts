@@ -154,6 +154,23 @@ describe('refuels page', () => {
     expect(view.text(missing.querySelector('.economy'))).toBe('—');
   });
 
+  it("lists a card's facts alike, without chips: what was bought, the distances, then the economy", async () => {
+    const view = await open('/refuels');
+
+    const card = view.page.querySelectorAll('.refuel-card')[1]; // r2, with fuel economy figures
+    const facts = [...card.querySelectorAll('.card-facts dt')].map((term) => [view.text(term), view.text(term.nextElementSibling)]);
+    expect(facts).toEqual([
+      ['Fuel', 'Unleaded (E10)'],
+      ['Unit price', '139.7p/L'],
+      ['Quantity', '40.12 L'],
+      ['Travelled', '312.4 mi'],
+      ['Mileage', '45,210.0 → 45,522.4'],
+      ['Range', '38 → 455 mi'],
+      ['Economy', '36.9 mpg · 13.06 km/L · 10.7 p/km'],
+    ]);
+    expect(view.page.querySelector('.refuel-card .chip')).toBeNull();
+  });
+
   it("deletes only a vehicle's latest refuel, after asking", async () => {
     const view = await open('/refuels');
     expect(view.rows().map((row) => !!row.querySelector('button.delete'))).toEqual([true, false, false]);

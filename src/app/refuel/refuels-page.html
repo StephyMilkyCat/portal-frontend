@@ -87,7 +87,7 @@
     <!-- Wide screens: a table. -->
     <section class="glass table-card rise-in d-none d-xl-block" [class.reloading]="loading()">
       <div class="table-responsive">
-        <table class="table align-middle mb-0">
+        <table class="table refuel-table mb-0">
           <thead>
             <tr>
               <th class="ps-4">When <span class="text-body-tertiary fw-normal">(UK)</span></th>
@@ -141,7 +141,7 @@
                   }
                 </td>
                 <td class="tabular-nums text-nowrap">
-                  <div>{{ formatNumber(refuel.openingMileage) }} → {{ formatNumber(refuel.closingMileage) }}</div>
+                  <div>{{ formatMileage(refuel.openingMileage) }} → {{ formatMileage(refuel.closingMileage) }}</div>
                   <div class="small text-body-secondary">{{ formatNumber(refuel.travelledMileage) }} mi</div>
                 </td>
                 <td class="tabular-nums text-nowrap">{{ formatNumber(refuel.rangeBeforeRefuel) }} → {{ formatNumber(refuel.rangeAfterRefuel) }} mi</td>
@@ -218,14 +218,18 @@
               }
             </ul>
           }
-          <div class="d-flex flex-wrap gap-2 mt-3">
-            <span class="chip">{{ fuelLabel(refuel.fuelType) }} · {{ fuelCode(refuel.fuelType) }}</span>
-            <span class="chip tabular-nums">{{ formatNumber(refuel.quantity) }} L at {{ formatPence(refuel.unitPrice) }}</span>
-            <span class="chip tabular-nums"><i class="bi bi-signpost-split"></i>{{ formatNumber(refuel.travelledMileage) }} mi</span>
-          </div>
+          <!-- What was bought, then the distances, then what the fuel gave. -->
           <dl class="card-facts mt-3 mb-0">
+            <dt>Fuel</dt>
+            <dd>{{ fuelName(refuel.fuelType) }}</dd>
+            <dt>Unit price</dt>
+            <dd class="tabular-nums">{{ formatPence(refuel.unitPrice) }}/L</dd>
+            <dt>Quantity</dt>
+            <dd class="tabular-nums">{{ formatNumber(refuel.quantity) }} L</dd>
+            <dt>Travelled</dt>
+            <dd class="tabular-nums">{{ formatNumber(refuel.travelledMileage) }} mi</dd>
             <dt>Mileage</dt>
-            <dd class="tabular-nums">{{ formatNumber(refuel.openingMileage) }} → {{ formatNumber(refuel.closingMileage) }}</dd>
+            <dd class="tabular-nums">{{ formatMileage(refuel.openingMileage) }} → {{ formatMileage(refuel.closingMileage) }}</dd>
             <dt>Range</dt>
             <dd class="tabular-nums">{{ formatNumber(refuel.rangeBeforeRefuel) }} → {{ formatNumber(refuel.rangeAfterRefuel) }} mi</dd>
             <dt>Economy</dt>

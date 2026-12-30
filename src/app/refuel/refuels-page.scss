@@ -16,6 +16,11 @@
   transition: opacity 0.2s ease;
 }
 
+// Each cell's content at the top of its row, where the app's tables centre it (styles/_components.scss).
+.refuel-table > tbody td {
+  vertical-align: top;
+}
+
 .station-cell {
   max-width: 16rem;
 }
