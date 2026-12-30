@@ -1,7 +1,9 @@
 @use "theme" as *;
 
+// Bottom right, clear of the home indicator and, in landscape, the notch (the safe area, base.scss).
 :host {
   z-index: 1090;
+  padding: 1rem calc(1rem + var(--portal-safe-right)) calc(1rem + var(--portal-safe-bottom)) 1rem;
 }
 
 // Each kind of toast takes a tone (see "Tones" in mixins.scss) for its edge, icon and glow.

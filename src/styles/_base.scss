@@ -7,6 +7,14 @@
   --portal-glass-strong: rgba(14, 17, 38, 0.82);
   --portal-glass-border: rgba(160, 170, 255, 0.12);
   --portal-sidebar-width: 17rem;
+  // The safe area: what the notch or Dynamic Island, the status bar, the home indicator and rounded
+  // corners leave clear. index.html's viewport-fit=cover lets the page run under them (and the
+  // installed app's status bar is translucent), so every fixed or sticky part keeps clear of them with
+  // these. 0 where the screen has no such areas.
+  --portal-safe-top: env(safe-area-inset-top, 0px);
+  --portal-safe-right: env(safe-area-inset-right, 0px);
+  --portal-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --portal-safe-left: env(safe-area-inset-left, 0px);
   color-scheme: dark;
 }
 

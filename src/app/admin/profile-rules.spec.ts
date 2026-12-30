@@ -79,4 +79,16 @@ describe('profile rules', () => {
     expect(activity({ targetUserName: 'ada', role: 'administrator', changed: ['role'] }).label).toBe('Updated ada (set role to Administrator)');
     expect(activity({ targetUserName: 'ada', role: 'read_only', changed: ['role'] }).label).toBe('Updated ada (set role to Read Only)');
   });
+
+  it("describes a vehicle's preferred fuel set or cleared", () => {
+    const activity = (details: Record<string, unknown>) =>
+      describeActivity({ id: 1, type: 'VehicleUpdated', occurredAtUtc: '', sessionId: null, ipAddress: null, userAgent: null, details });
+
+    expect(activity({ vehicleRegistration: 'AB12CDE', preferredFuelType: 'E10', previousPreferredFuelType: null }).label).toBe(
+      'Set the preferred fuel of AB12CDE to Unleaded (E10)',
+    );
+    expect(activity({ vehicleRegistration: 'AB12CDE', preferredFuelType: null, previousPreferredFuelType: 'E10' }).label).toBe(
+      'Cleared the preferred fuel of AB12CDE',
+    );
+  });
 });

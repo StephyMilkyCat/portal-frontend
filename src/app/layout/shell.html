@@ -59,6 +59,12 @@
       </div>
     }
 
+    <div class="eyebrow px-3 mt-4 mb-1">Fuel</div>
+    <!-- Not exact: Refuels stays lit on /refuels/new, which has no item of its own. -->
+    <a class="nav-item-link" routerLink="/refuels" routerLinkActive="active" (click)="closeMenu()">
+      <i class="bi bi-fuel-pump"></i> Refuels
+    </a>
+
     @if (auth.isAdmin()) {
       <div class="eyebrow px-3 mt-4 mb-1">Administration</div>
       <a class="nav-item-link" routerLink="/admin/users" routerLinkActive="active" (click)="closeMenu()">

@@ -1,8 +1,11 @@
 @use "theme" as *;
 
+// The page runs under the notch, the status bar and the home indicator: its contents keep clear (the
+// safe area, base.scss).
 .login {
   position: relative;
   min-height: 100dvh;
+  padding: var(--portal-safe-top) var(--portal-safe-right) var(--portal-safe-bottom) var(--portal-safe-left);
   display: grid;
   grid-template-columns: 1fr;
   overflow: hidden;

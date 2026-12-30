@@ -1,0 +1,365 @@
+<a routerLink="/refuels" class="back-link"><i class="bi bi-arrow-left"></i> Refuels</a>
+
+<header class="page-header rise-in">
+  <div>
+    <div class="eyebrow mb-2"><i class="bi bi-fuel-pump me-1"></i> New refuel</div>
+    <h1 class="page-title mb-2">Log a <span class="text-gradient">refuel</span></h1>
+    <p class="text-body-secondary mb-0">Pick the station on the map, the fuel, and the readings from the vehicle.</p>
+  </div>
+</header>
+
+@if (vehiclesLoading()) {
+  <section class="glass section">
+    <div class="skeleton skeleton-title w-25 mb-3"></div>
+    <div class="skeleton skeleton-text w-50"></div>
+  </section>
+} @else if (vehiclesError(); as message) {
+  <div class="glass empty-state rise-in">
+    <div class="icon-tile icon-tile-lg floating tone-rose mx-auto mb-4"><i class="bi bi-cloud-slash"></i></div>
+    <h2 class="h4">The vehicles could not be loaded</h2>
+    <p class="text-body-secondary">{{ message }}</p>
+    <button type="button" class="btn btn-glass" (click)="loadVehicles()"><i class="bi bi-arrow-clockwise me-2"></i>Try again</button>
+  </div>
+} @else if (!vehicles().length) {
+  <div class="glass empty-state rise-in no-vehicles">
+    <div class="icon-tile icon-tile-lg floating mx-auto mb-4"><i class="bi bi-car-front"></i></div>
+    <h2 class="h4">No vehicles yet</h2>
+    <p class="text-body-secondary mb-0">Vehicles are added with SQL: see “Managing vehicles with SQL” in the API README.</p>
+  </div>
+} @else {
+  <section class="glass section mb-4 rise-in delay-1">
+    <div class="row g-4">
+      <div class="col-sm-6 col-xl-4">
+        <label class="form-label" for="vehicle">Vehicle</label>
+        <select
+          id="vehicle"
+          class="form-select"
+          [class.is-invalid]="serverProblem('vehicle')"
+          [ngModel]="registration()"
+          (ngModelChange)="chooseVehicle($event)"
+        >
+          @for (vehicle of vehicles(); track vehicle.registration) {
+            <option [value]="vehicle.registration">{{ vehicle.registration }} · {{ vehicle.make }} {{ vehicle.model }}</option>
+          }
+        </select>
+        <div class="invalid-feedback">{{ serverProblem('vehicle') }}</div>
+      </div>
+      <div class="col-sm-6 col-xl-3">
+        <label class="form-label d-flex align-items-center gap-2" for="preferred-fuel">
+          Preferred fuel
+          @if (preferenceSaving()) {
+            <span class="spinner-border spinner-border-sm text-body-secondary" role="status" aria-label="Saving"></span>
+          }
+        </label>
+        <select
+          id="preferred-fuel"
+          class="form-select"
+          #preferenceModel="ngModel"
+          [class.is-invalid]="preferenceError()"
+          [ngModel]="preferredFuel() ?? ''"
+          (ngModelChange)="choosePreferredFuel($event)"
+        >
+          <option value="">No preference</option>
+          @for (fuel of fuelTypes; track fuel) {
+            <option [value]="fuel">{{ fuelName(fuel) }}</option>
+          }
+        </select>
+        <div class="invalid-feedback">{{ preferenceError() }}</div>
+        <div class="form-text">Saved with the vehicle; the map shows its prices.</div>
+      </div>
+      <div class="col-xl-5">
+        <span class="form-label d-block" id="when-label">When</span>
+        <div class="btn-group when-toggle" role="group" aria-labelledby="when-label">
+          <input type="radio" class="btn-check" name="when" id="when-now" [checked]="when() === 'now'" (change)="chooseWhen('now')" />
+          <label class="btn btn-glass" for="when-now"><i class="bi bi-lightning-charge me-1"></i>Now</label>
+          <input type="radio" class="btn-check" name="when" id="when-earlier" [checked]="when() === 'earlier'" (change)="chooseWhen('earlier')" />
+          <label class="btn btn-glass" for="when-earlier"><i class="bi bi-clock-history me-1"></i>Earlier</label>
+        </div>
+        <div class="earlier-slot">
+          @if (when() === 'earlier') {
+            <div class="input-group has-validation mt-2 earlier">
+              <input
+                type="datetime-local"
+                class="form-control"
+                aria-label="Refuel time, UK"
+                [class.is-invalid]="whenProblem() || serverProblem('when')"
+                [attr.min]="minLocal()"
+                [attr.max]="maxLocal()"
+                [ngModel]="earlierLocal()"
+                (ngModelChange)="setEarlier($event)"
+              />
+              <span class="input-group-text">UK time</span>
+              <div class="invalid-feedback">{{ whenProblem() ?? serverProblem('when') }}</div>
+            </div>
+          } @else if (serverProblem('when'); as message) {
+            <div class="invalid-feedback d-block">{{ message }}</div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="glass section mb-4 rise-in delay-2">
+    <h2 class="h5 mb-3"><i class="bi bi-geo-alt me-2 text-gradient"></i>Station</h2>
+    <app-station-map [selected]="station()" (selectedChange)="chooseStation($event)" [fuelType]="preferredFuel()" />
+  </section>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="glass section mb-4">
+        <h2 class="h5 mb-3"><i class="bi bi-droplet-half me-2 text-gradient"></i>Fuel</h2>
+        @if (!station()) {
+          <p class="text-body-secondary mb-0">Choose a station first.</p>
+        } @else if (pricesLoading()) {
+          <div class="skeleton skeleton-text w-75 mb-2"></div>
+          <div class="skeleton skeleton-text w-50"></div>
+        } @else if (pricesError(); as message) {
+          <p class="text-danger mb-0"><i class="bi bi-exclamation-octagon me-1"></i>{{ message }}</p>
+        } @else if (!detail()?.prices?.length) {
+          <p class="text-body-secondary mb-0">
+            @if (when() === 'earlier') {
+              No price is known for this station at that time.
+            } @else {
+              This station has no prices.
+            }
+          </p>
+        } @else {
+          <div class="d-grid gap-2" role="radiogroup" aria-label="Fuel">
+            @for (price of detail()!.prices; track price.fuelType) {
+              <label class="option-box glass fuel-option" [class.active]="fuelType() === price.fuelType">
+                <span class="min-w-0">
+                  <span class="fw-semibold">{{ fuelLabel(price.fuelType) }}</span>
+                  <span class="chip ms-2">{{ fuelCode(price.fuelType) }}</span>
+                  <span class="d-block small text-body-secondary">{{ freshness(price) }}</span>
+                </span>
+                <span class="d-flex align-items-center gap-3">
+                  <span class="fs-5 fw-bold tabular-nums">{{ formatPence(price.price) }}</span>
+                  <input
+                    class="form-check-input"
+                    type="radio"
+                    name="fuel"
+                    [attr.aria-label]="fuelLabel(price.fuelType)"
+                    [checked]="fuelType() === price.fuelType"
+                    (change)="chooseFuel(price.fuelType)"
+                  />
+                </span>
+              </label>
+            }
+          </div>
+          @if (submitted() && !fuelType()) {
+            <div class="invalid-feedback d-block">Choose the fuel.</div>
+          }
+          <div class="form-text">Prices: {{ detail()!.source }}. Per litre.</div>
+        }
+        @if (serverProblem('fuel'); as message) {
+          <div class="invalid-feedback d-block">{{ message }}</div>
+        }
+      </section>
+
+      <section class="glass section mb-4">
+        <h2 class="h5 mb-3"><i class="bi bi-speedometer2 me-2 text-gradient"></i>Readings</h2>
+        <div class="row g-3">
+          @if (firstRefuel()) {
+            <div class="col-sm-6">
+              <label class="form-label" for="odometer">Odometer now</label>
+              <div class="input-group has-validation">
+                <input
+                  id="odometer"
+                  class="form-control tabular-nums"
+                  inputmode="decimal"
+                  [appDecimalPlaces]="places('odometer')"
+                  autocomplete="off"
+                  [class.is-invalid]="problem('odometer')"
+                  [ngModel]="odometer()"
+                  (ngModelChange)="setField('odometer', $event)"
+                />
+                <span class="input-group-text">mi</span>
+                <div class="invalid-feedback">{{ problem('odometer') }}</div>
+              </div>
+              <div class="form-text">First refuel of this vehicle: the reading now, and as travelled the miles since your previous fill-up (0 if unknown).</div>
+            </div>
+          }
+          <div class="col-sm-6">
+            <label class="form-label" for="travelled">Travelled</label>
+            <div class="input-group has-validation">
+              <input
+                id="travelled"
+                class="form-control tabular-nums"
+                inputmode="decimal"
+                [appDecimalPlaces]="places('travelled')"
+                autocomplete="off"
+                [class.is-invalid]="problem('travelled')"
+                [ngModel]="travelled()"
+                (ngModelChange)="setField('travelled', $event)"
+              />
+              <span class="input-group-text">mi</span>
+              <div class="invalid-feedback">{{ problem('travelled') }}</div>
+            </div>
+            <div class="form-text">Since the last refuel: the trip meter.</div>
+          </div>
+          <div class="col-sm-6">
+            <span class="form-label d-block">Mileage</span>
+            <div class="mileage tabular-nums" aria-live="polite">
+              @if (opening() !== null) {
+                {{ formatNumber(opening()!) }}
+              } @else {
+                <span class="text-body-tertiary">—</span>
+              }
+              <i class="bi bi-arrow-right mx-1 text-body-secondary"></i>
+              @if (closing() !== null) {
+                <strong>{{ formatNumber(closing()!) }}</strong>
+              } @else {
+                <span class="text-body-tertiary">—</span>
+              }
+              <span class="text-body-secondary"> mi</span>
+            </div>
+            <div class="form-text">
+              {{ firstRefuel() ? 'Opening (the odometer reading less travelled) to closing.' : "Opening (the last refuel's closing) to closing." }}
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="quantity">Quantity</label>
+            <div class="input-group has-validation">
+              <input
+                id="quantity"
+                class="form-control tabular-nums"
+                inputmode="decimal"
+                [appDecimalPlaces]="places('quantity')"
+                autocomplete="off"
+                [class.is-invalid]="problem('quantity')"
+                [ngModel]="quantity()"
+                (ngModelChange)="setField('quantity', $event)"
+              />
+              <span class="input-group-text">L</span>
+              <div class="invalid-feedback">{{ problem('quantity') }}</div>
+            </div>
+          </div>
+          <!-- A column break: the two ranges share a row. -->
+          <div class="w-100 m-0"></div>
+          <div class="col-sm-6">
+            <label class="form-label" for="range-before">Range before</label>
+            <div class="input-group has-validation">
+              <input
+                id="range-before"
+                class="form-control tabular-nums"
+                inputmode="decimal"
+                [appDecimalPlaces]="places('rangeBefore')"
+                autocomplete="off"
+                [class.is-invalid]="problem('rangeBefore')"
+                [ngModel]="rangeBefore()"
+                (ngModelChange)="setField('rangeBefore', $event)"
+              />
+              <span class="input-group-text">mi</span>
+              <div class="invalid-feedback">{{ problem('rangeBefore') }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label" for="range-after">Range after</label>
+            <div class="input-group has-validation">
+              <input
+                id="range-after"
+                class="form-control tabular-nums"
+                inputmode="decimal"
+                [appDecimalPlaces]="places('rangeAfter')"
+                autocomplete="off"
+                [class.is-invalid]="problem('rangeAfter')"
+                [ngModel]="rangeAfter()"
+                (ngModelChange)="setField('rangeAfter', $event)"
+              />
+              <span class="input-group-text">mi</span>
+              <div class="invalid-feedback">{{ problem('rangeAfter') }}</div>
+            </div>
+          </div>
+          @if (rangeWarning() && !problem('rangeBefore') && !problem('rangeAfter')) {
+            <div class="col-12">
+              <div class="form-text text-warning range-warning"><i class="bi bi-exclamation-triangle me-1"></i>The range after the refuel is not above the range before it.</div>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="col-lg-5">
+      <section class="glass section sticky-aside summary">
+        <h2 class="h5 mb-3"><i class="bi bi-receipt me-2 text-gradient"></i>Summary</h2>
+        <dl class="summary-list mb-3">
+          <dt>When</dt>
+          <dd>{{ whenLabel() }}</dd>
+          <dt>Station</dt>
+          <dd>{{ station() ? stationName(station()!) : '—' }}</dd>
+          <dt>Fuel</dt>
+          <dd>{{ price() ? fuelLabel(price()!.fuelType) + ' · ' + formatPence(price()!.price) + '/L' : '—' }}</dd>
+          <dt>Quantity</dt>
+          <dd class="tabular-nums">{{ quantity().trim() ? quantity().trim() + ' L' : '—' }}</dd>
+          <dt>Mileage</dt>
+          <dd class="tabular-nums">
+            {{ opening() !== null ? formatNumber(opening()!) : '—' }} → {{ closing() !== null ? formatNumber(closing()!) : '—' }} mi
+          </dd>
+        </dl>
+
+        <div class="amount-box glass mb-3">
+          <div class="small text-body-secondary">Amount</div>
+          <div class="amount tabular-nums" aria-live="polite">{{ amount() !== null ? formatPounds(amount()!) : '—' }}</div>
+          <div class="small text-body-secondary">Quantity × price, rounded to the penny.</div>
+        </div>
+
+        <div class="form-check form-switch mb-2">
+          <input
+            class="form-check-input"
+            type="checkbox"
+            role="switch"
+            id="receipt-differs"
+            [checked]="receiptDiffers()"
+            (change)="setReceiptDiffers($any($event.target).checked)"
+          />
+          <label class="form-check-label" for="receipt-differs">Receipt differs</label>
+        </div>
+        @if (receiptDiffers()) {
+          <label class="form-label" for="amount-paid">Amount paid</label>
+          <div class="input-group has-validation mb-1">
+            <span class="input-group-text">£</span>
+            <input
+              id="amount-paid"
+              class="form-control tabular-nums"
+              inputmode="decimal"
+              [appDecimalPlaces]="places('amountPaid')"
+              autocomplete="off"
+              [class.is-invalid]="problem('amountPaid')"
+              [ngModel]="amountPaid()"
+              (ngModelChange)="setField('amountPaid', $event)"
+            />
+            <div class="invalid-feedback">{{ problem('amountPaid') }}</div>
+          </div>
+          @if (difference() !== null) {
+            <div class="form-text difference">{{ differenceText() }}</div>
+          }
+        }
+
+        @if (saveError(); as message) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">{{ message }}</div>
+        }
+        @if (serverProblem('$'); as message) {
+          <div class="alert alert-danger mt-3 mb-0" role="alert">{{ message }}</div>
+        }
+
+        <button
+          type="button"
+          class="btn btn-gradient w-100 mt-4 save"
+          [disabled]="saving() || !pwa.online()"
+          (click)="save()"
+        >
+          @if (saving()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>Saving…
+          } @else {
+            <i class="bi bi-check2-circle me-2"></i>Save refuel
+          }
+        </button>
+        @if (!pwa.online()) {
+          <div class="form-text text-center">Saving needs a connection.</div>
+        } @else if (submitted() && !ready()) {
+          <div class="form-text text-center text-warning">Complete the highlighted fields.</div>
+        }
+      </section>
+    </div>
+  </div>
+}

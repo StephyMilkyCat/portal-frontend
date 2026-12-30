@@ -34,15 +34,56 @@ export function isSupportedTimeZone(zone: string): boolean {
   return ok;
 }
 
-export type DateTimeFormat = 'mediumDate' | 'medium' | 'long' | 'shortTime' | 'dayDate';
+export type DateTimeFormat = 'mediumDate' | 'medium' | 'mediumShortTime' | 'long' | 'shortTime' | 'dayDate';
+
+/** Times are on the 24-hour clock everywhere, 00:00 to 23:59, whatever the device's own setting. */
+const H23: Intl.DateTimeFormatOptions = { hourCycle: 'h23' };
 
 const FORMATS: Record<DateTimeFormat, Intl.DateTimeFormatOptions> = {
   mediumDate: { dateStyle: 'medium' }, // Dec 20, 2026
-  medium: { dateStyle: 'medium', timeStyle: 'medium' }, // Dec 20, 2026, 4:38:12 PM
-  long: { dateStyle: 'medium', timeStyle: 'long' }, // Dec 20, 2026, 4:38:12 PM GMT+8
-  shortTime: { timeStyle: 'short' }, // 4:38 PM
+  medium: { dateStyle: 'medium', timeStyle: 'medium', ...H23 }, // Dec 20, 2026, 16:38:12
+  mediumShortTime: { dateStyle: 'medium', timeStyle: 'short', ...H23 }, // Dec 20, 2026, 16:38
+  long: { dateStyle: 'medium', timeStyle: 'long', ...H23 }, // Dec 20, 2026, 16:38:12 GMT+8
+  shortTime: { timeStyle: 'short', ...H23 }, // 16:38
   dayDate: { weekday: 'long', month: 'long', day: 'numeric' }, // Sunday, December 20
 };
+
+/** The wall time in the zone at a moment, as a datetime-local value: "2026-12-29T17:30". */
+export function zonedInputValue(at: Date, zone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: zone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(at);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? '00';
+  return `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}`;
+}
+
+const LOCAL_INPUT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+/**
+ * The moment a wall time in the zone ("2026-12-29T17:30", a datetime-local value) stands for. In the
+ * hour that repeats when the clocks go back, the earlier moment; null for a time in the hour skipped
+ * when they go forward, and for anything that is not such a value.
+ */
+export function zonedTimeToUtc(local: string, zone: string): Date | null {
+  const match = LOCAL_INPUT.exec(local);
+  if (!match) return null;
+  const [year, month, day, hour, minute] = match.slice(1).map(Number);
+  const wall = Date.UTC(year, month - 1, day, hour, minute);
+  // Date.UTC rolls 2026-02-30 over to March: refuse anything that does not come back as written.
+  if (Number.isNaN(wall) || new Date(wall).toISOString().slice(0, 16) !== local) return null;
+  // The zone's offsets a day either side cover any one clock change; keep the moments that show this wall time.
+  const offsets = [wall - 86_400_000, wall + 86_400_000].map((at) => Date.parse(`${zonedInputValue(new Date(at), zone)}Z`) - at);
+  const moments = [...new Set(offsets.map((offset) => wall - offset))]
+    .filter((at) => zonedInputValue(new Date(at), zone) === local)
+    .sort((a, b) => a - b);
+  return moments.length ? new Date(moments[0]) : null;
+}
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 

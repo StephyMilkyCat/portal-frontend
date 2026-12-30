@@ -27,6 +27,7 @@
     "barcode-detector": "3.2.6",
     "bootstrap": "5.3.9",
     "bootstrap-icons": "1.13.2",
+    "leaflet": "1.9.4",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zxing-wasm": "3.1.9"
@@ -36,6 +37,7 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
     "@angular/localize": "^22.3.4",
+    "@types/leaflet": "~1.9.23",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "serve": "^14.2.8",

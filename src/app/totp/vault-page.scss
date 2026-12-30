@@ -12,11 +12,11 @@
   border-radius: 16px;
 }
 
-// The floating "add" button on small screens.
+// The floating "add" button on small screens, clear of the home indicator (the safe area, base.scss).
 .fab {
   position: fixed;
-  right: 1.25rem;
-  bottom: 1.25rem;
+  right: calc(1.25rem + var(--portal-safe-right));
+  bottom: calc(1.25rem + var(--portal-safe-bottom));
   z-index: 1030;
   @include icon-square(3.75rem, 50%, 1.6rem);
 }

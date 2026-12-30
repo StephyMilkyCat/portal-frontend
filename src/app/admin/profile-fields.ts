@@ -224,7 +224,7 @@ export class ProfileFormFields {
     return this.touched().has(field) ? (this.problems()[field] ?? null) : null;
   }
 
-  /** The time now in the zone ("4:38 PM"), or '' if this browser does not know the zone. */
+  /** The time now in the zone ("16:38"), or '' if this browser does not know the zone. */
   protected nowIn(zone: string): string {
     return isSupportedTimeZone(zone) ? formatDateTime(Date.now(), 'shortTime', zone) : '';
   }

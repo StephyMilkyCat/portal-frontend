@@ -44,7 +44,12 @@
               "node_modules/@fontsource-variable/inter/index.css",
               "node_modules/@fontsource-variable/jetbrains-mono/index.css",
               "node_modules/bootstrap-icons/font/bootstrap-icons.css",
-              "src/styles.scss"
+              "src/styles.scss",
+              {
+                "input": "node_modules/leaflet/dist/leaflet.css",
+                "bundleName": "leaflet",
+                "inject": false
+              }
             ],
             "polyfills": [
               "@angular/localize/init"
@@ -63,7 +68,8 @@
               }
             },
             "allowedCommonJsDependencies": [
-              "qrcode"
+              "qrcode",
+              "leaflet"
             ]
           },
           "configurations": {

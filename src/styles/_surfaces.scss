@@ -106,6 +106,25 @@
   backdrop-filter: blur(16px);
 }
 
+// Off-canvas panels and modals cover the whole screen: their contents keep clear of the safe area
+// (--portal-safe-*, base.scss), the status bar and the notch above all.
+.offcanvas {
+  padding-top: var(--portal-safe-top);
+  padding-bottom: var(--portal-safe-bottom);
+}
+
+.offcanvas-start {
+  padding-left: var(--portal-safe-left);
+}
+
+.offcanvas-end {
+  padding-right: var(--portal-safe-right);
+}
+
+.modal {
+  padding: var(--portal-safe-top) var(--portal-safe-right) var(--portal-safe-bottom) var(--portal-safe-left);
+}
+
 // The user detail panel and the mobile menu are wider than Bootstrap's default off-canvas.
 .offcanvas.user-panel {
   --bs-offcanvas-width: min(32rem, 100vw);

@@ -1,6 +1,7 @@
+// Below the status bar and the notch (the safe area, base.scss).
 .update-banner {
   position: fixed;
-  top: 1rem;
+  top: calc(1rem + var(--portal-safe-top));
   left: 50%;
   transform: translateX(-50%);
   z-index: 1080;

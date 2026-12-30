@@ -1,4 +1,5 @@
 import { roleLabel } from '../core/auth/auth.models';
+import { fuelName } from '../refuel/fuel-labels';
 import { UserActivityInfo } from './admin.models';
 
 interface ActivityStyle {
@@ -73,7 +74,28 @@ const STYLES: Record<string, ActivityStyle> = {
   UserPasswordReset: { icon: 'bi-key', tone: 'amber', label: (d) => `Reset the password of ${target(d)}` },
   UserDeleted: { icon: 'bi-person-x', tone: 'rose', label: (d) => `Deleted the user ${target(d)}` },
   SessionRevoked: { icon: 'bi-slash-circle', tone: 'amber', label: (d) => `Revoked a session of ${target(d)}` },
+  RefuelRecorded: { icon: 'bi-fuel-pump', tone: 'teal', label: (d) => `Logged a refuel of ${refuel(d)}` },
+  RefuelDeleted: { icon: 'bi-trash3', tone: 'rose', label: (d) => `Deleted a refuel of ${refuel(d)}` },
+  VehicleUpdated: { icon: 'bi-car-front', tone: 'cyan', label: (d) => preferredFuelChange(d) },
 };
+
+/** "Set the preferred fuel of AB12CDE to Unleaded (E10)", or "Cleared the preferred fuel of AB12CDE". */
+function preferredFuelChange(details: Record<string, unknown>): string {
+  const vehicle = details['vehicleRegistration'] ?? 'a vehicle';
+  const fuel = details['preferredFuelType'];
+  return typeof fuel === 'string' ? `Set the preferred fuel of ${vehicle} to ${fuelName(fuel)}` : `Cleared the preferred fuel of ${vehicle}`;
+}
+
+/** "AB12CDE at ASDA (40.12 L, £56.05)", from a refuel activity's details. */
+function refuel(details: Record<string, unknown>): string {
+  const paid = details['amountOverride'] ?? details['amount'];
+  const facts = [
+    typeof details['quantity'] === 'number' ? `${details['quantity']} L` : null,
+    typeof paid === 'number' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }).format(paid) : null,
+  ].filter(Boolean);
+  const station = details['stationBrand'] ? ` at ${details['stationBrand']}` : '';
+  return `${details['vehicleRegistration'] ?? 'a vehicle'}${station}${facts.length ? ` (${facts.join(', ')})` : ''}`;
+}
 
 const FALLBACK: ActivityStyle = { icon: 'bi-dot', tone: 'slate', label: () => '' };
 

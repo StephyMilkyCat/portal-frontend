@@ -7,6 +7,8 @@ export interface ProblemDetails {
   status?: number;
   errors?: Record<string, string[]>;
   traceId?: string;
+  /** POST /refuels' 409: the price row in effect at the refuel time, instead of the one sent. */
+  currentPrice?: { fuelPricingId: string; price: number; effectiveAtUtc: string };
 }
 
 /** An API failure, with the Problem Details the server sent (if any). */

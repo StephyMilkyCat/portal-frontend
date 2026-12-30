@@ -7,7 +7,7 @@ import { ToastService } from '../core/ui/toast.service';
   selector: 'app-toaster',
   imports: [NgbToast],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'toast-container position-fixed bottom-0 end-0 p-3', 'aria-live': 'polite' },
+  host: { class: 'toast-container position-fixed bottom-0 end-0', 'aria-live': 'polite' },
   template: `
     @for (toast of toasts.toasts(); track toast.id) {
       <ngb-toast

@@ -25,5 +25,5 @@
 // The side column of a two-column page, kept in view while the main column scrolls.
 .sticky-aside {
   position: sticky;
-  top: 1rem;
+  top: calc(1rem + var(--portal-safe-top));
 }

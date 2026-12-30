@@ -9,7 +9,7 @@ import { DateTimeFormat, formatDateTime } from '../core/time/time-zones';
  * cannot take an IANA zone name. '—' when empty.
  *
  *   {{ user.createdAtUtc | dateTime: 'mediumDate' }}   Dec 20, 2026
- *   [title]="event.occurredAtUtc | dateTime: 'long'"   Dec 20, 2026, 4:38:12 PM GMT+8
+ *   [title]="event.occurredAtUtc | dateTime: 'long'"   Dec 20, 2026, 16:38:12 GMT+8
  *
  * Impure so that it reads the zone on every check: the read is tracked, so OnPush views refresh
  * when the zone changes. The last result is reused while value, format and zone stay the same.

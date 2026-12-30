@@ -1,0 +1,79 @@
+// Sections, option boxes, chips and skeletons are shared: see src/styles. The map is <app-station-map>.
+@use "theme" as *;
+
+// The Now/Earlier switch is as wide as the time input it opens, in two equal halves: half the column,
+// and the whole column on phones and from xl up, where the When column is 5 of 12.
+.when-toggle,
+.earlier {
+  max-width: 50%;
+
+  @media (max-width: 575.98px), (min-width: 1200px) {
+    max-width: none;
+  }
+}
+
+.when-toggle {
+  display: flex;
+
+  .btn {
+    flex: 1 1 0;
+  }
+}
+
+// From xl up the When column sits beside the others, so room for the time input is kept below the
+// switch and the pane keeps its height when Earlier shows it: mt-2, then an input's height (a line,
+// its padding and its border, as Bootstrap sizes .form-control). A flow root, so the margin of what
+// it holds stays inside it rather than adding to the room.
+.earlier-slot {
+  display: flow-root;
+
+  @media (min-width: 1200px) {
+    min-height: calc(
+      0.5rem + var(--bs-body-line-height) * 1em + 2 * #{$input-btn-padding-y} + 2 * var(--bs-border-width)
+    );
+  }
+}
+
+.fuel-option {
+  border-color: var(--portal-glass-border);
+
+  &.active {
+    border-color: rgba($portal-teal, 0.6);
+    box-shadow: 0 0 24px -10px rgba($portal-teal, 0.9);
+  }
+}
+
+.mileage {
+  padding: 0.55rem 0;
+  font-size: 1.05rem;
+}
+
+.summary-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+
+  dt {
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    text-align: end;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.amount-box {
+  padding: 1rem 1.25rem;
+  border-radius: 1.1rem;
+}
+
+.amount {
+  @include display-title;
+  font-size: 2rem;
+  line-height: 1.2;
+}

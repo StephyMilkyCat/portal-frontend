@@ -37,6 +37,16 @@ export const routes: Routes = [
         loadComponent: () => import('./totp/secret-page').then((m) => m.SecretPage),
       },
       {
+        path: 'refuels',
+        title: 'Refuels',
+        loadComponent: () => import('./refuel/refuels-page').then((m) => m.RefuelsPage),
+      },
+      {
+        path: 'refuels/new',
+        title: 'Log a refuel',
+        loadComponent: () => import('./refuel/add-refuel-page').then((m) => m.AddRefuelPage),
+      },
+      {
         path: 'admin/users',
         title: 'Users',
         canActivate: [adminGuard],

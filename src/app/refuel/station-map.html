@@ -1,0 +1,186 @@
+<div class="row g-3">
+  <div class="col-lg-7">
+    <form class="postcode-search mb-2" role="search" (submit)="$event.preventDefault(); searchPostcode()">
+      <div class="input-group has-validation">
+        <span class="input-group-text"><i class="bi bi-mailbox"></i></span>
+        <input
+          class="form-control"
+          type="text"
+          name="postcode"
+          placeholder="Postcode, e.g. M15 5AS or M15"
+          aria-label="Search around a postcode"
+          autocomplete="postal-code"
+          autocapitalize="characters"
+          enterkeyhint="search"
+          spellcheck="false"
+          [class.is-invalid]="searchError()"
+          [value]="postcodeText()"
+          (input)="setPostcodeText($any($event.target).value)"
+        />
+        @if (place()) {
+          <button type="button" class="btn btn-glass clear" aria-label="Leave the postcode" title="Leave the postcode" (click)="clearPostcode()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+        <button type="submit" class="btn btn-glass search-button" aria-label="Search" [disabled]="searching()">
+          @if (searching()) {
+            <span class="spinner-border spinner-border-sm"></span>
+          } @else {
+            <i class="bi bi-search"></i>
+          }
+          <span class="d-none d-sm-inline ms-1">Search</span>
+        </button>
+        <div class="invalid-feedback">{{ searchError() }}</div>
+      </div>
+    </form>
+
+    <div class="map-frame">
+      <div #map class="map" role="region" aria-label="Map of fuel stations"></div>
+
+      <div class="map-status">
+        @if (place(); as found) {
+          <span class="map-pill"><i class="bi bi-geo-alt-fill text-warning"></i> Around {{ found.postcode }}</span>
+        } @else {
+          @switch (status()) {
+            @case ('locating') {
+              <span class="map-pill"><span class="spinner-border spinner-border-sm"></span> Finding your location…</span>
+            }
+            @case ('denied') {
+              <span class="map-pill text-warning"><i class="bi bi-geo-alt"></i> Location is off: search a postcode or move the map</span>
+            }
+            @case ('timeout') {
+              <span class="map-pill text-warning"><i class="bi bi-geo-alt"></i> No location yet: search a postcode or move the map</span>
+            }
+            @case ('unavailable') {
+              <span class="map-pill text-warning"><i class="bi bi-geo-alt"></i> Location unavailable: search a postcode or move the map</span>
+            }
+            @case ('unsupported') {
+              <span class="map-pill text-warning"><i class="bi bi-geo-alt"></i> No location in this browser: search a postcode or move the map</span>
+            }
+          }
+        }
+        @if (loading()) {
+          <span class="map-pill"><span class="spinner-border spinner-border-sm"></span> Stations…</span>
+        } @else if (loadError(); as message) {
+          <span class="map-pill text-danger"><i class="bi bi-exclamation-octagon"></i> {{ message }}</span>
+        } @else if (zoomHint()) {
+          <span class="map-pill"><i class="bi bi-zoom-in"></i> Zoom in to see every station</span>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-glass btn-icon locate"
+        aria-label="Centre on my location"
+        title="Centre on my location (and leave the postcode)"
+        [disabled]="!position()"
+        (click)="recentre()"
+      >
+        <i class="bi bi-crosshair"></i>
+      </button>
+    </div>
+    <div class="form-text map-legend">
+      <i class="bi bi-tag me-1"></i>
+      <span>
+        @if (fuelType(); as fuel) {
+          Each station's brand and its current {{ fuelName(fuel) }} price, in pence per litre (— where it is not sold);
+          <i class="bi bi-star-fill text-warning"></i> marks the cheapest in view.
+        } @else {
+          Each station's brand. Choose a preferred fuel to see its prices.
+        }
+      </span>
+    </div>
+  </div>
+
+  <div class="col-lg-5 station-side">
+    @if (selected(); as station) {
+      <div class="station-row station-pinned glass" aria-live="polite">
+        <div class="station-row-main">
+          <span class="station-icon">
+            <i class="bi bi-fuel-pump-fill"></i>
+            @if (cheapest().has(station.id)) {
+              <i class="cheapest-star bi bi-star-fill" title="The cheapest in view"></i><span class="visually-hidden">The cheapest in view</span>
+            }
+          </span>
+          <span class="min-w-0 flex-grow-1">
+            <span class="d-block fw-semibold text-truncate">{{ stationName(station) }}</span>
+            <span class="d-block small text-body-secondary">{{ selectedDistance() }}</span>
+          </span>
+          @if (priceText(station); as price) {
+            <span class="station-price tabular-nums" [class.not-sold]="price === '—'">{{ price }}</span>
+          }
+          <span class="badge badge-soft-success"><i class="bi bi-check2 me-1"></i>Chosen</span>
+        </div>
+        <ul class="station-address">
+          @if (station.brandName && station.tradingName !== station.brandName) {
+            <li class="text-body">{{ station.tradingName }}</li>
+          }
+          @for (line of addressLines(station); track $index) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <div class="station-list">
+      <div class="small text-body-secondary mb-2 list-note">
+        @if (inView().length) {
+          {{ inView().length }} {{ inView().length === 1 ? 'station' : 'stations' }} in view, nearest first from
+          {{ originLabel() }}@if (inView().length > listed().length) {; the nearest {{ listed().length }} are listed}
+        } @else if (!loading()) {
+          No other open stations in view. Move or zoom out the map.
+        }
+      </div>
+      @for (row of listed(); track row.station.id) {
+        @let station = row.station;
+        @let open = expanded().has(station.id);
+        <div class="station-row">
+          <div class="d-flex align-items-center">
+            <button type="button" class="station-row-main" (click)="select(station)">
+              <span class="station-icon">
+                <i class="bi bi-fuel-pump"></i>
+                @if (cheapest().has(station.id)) {
+                  <i class="cheapest-star bi bi-star-fill" title="The cheapest in view"></i><span class="visually-hidden">The cheapest in view</span>
+                }
+              </span>
+              <span class="min-w-0 flex-grow-1">
+                <span class="d-block fw-semibold text-truncate">{{ stationName(station) }}</span>
+                <span class="d-block small text-body-secondary">
+                  {{ distance(row.km) }}
+                  @if (station.isMotorwayServiceStation) {
+                    · <i class="bi bi-sign-turn-right"></i> Motorway
+                  }
+                  @if (station.isSupermarketServiceStation) {
+                    · <i class="bi bi-cart3"></i> Supermarket
+                  }
+                </span>
+              </span>
+              @if (priceText(station); as price) {
+                <span class="station-price tabular-nums" [class.not-sold]="price === '—'">{{ price }}</span>
+              }
+            </button>
+            <button
+              type="button"
+              class="btn btn-glass btn-icon btn-sm ms-2"
+              [attr.aria-label]="(open ? 'Hide' : 'Show') + ' the address of ' + stationName(station)"
+              [attr.aria-expanded]="open"
+              (click)="toggle(station.id)"
+            >
+              <i class="bi" [class.bi-chevron-down]="!open" [class.bi-chevron-up]="open"></i>
+            </button>
+          </div>
+          @if (open) {
+            <ul class="station-address">
+              @if (station.brandName && station.tradingName !== station.brandName) {
+                <li class="text-body">{{ station.tradingName }}</li>
+              }
+              @for (line of addressLines(station); track $index) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,349 @@
+// Not encapsulated (ViewEncapsulation.None): Leaflet builds the map's DOM itself, so every rule here is
+// scoped under .station-map, the host. Leaflet's own stylesheet is the "leaflet" bundle (angular.json,
+// not injected): StationMap links it when the map is first shown, so no other page loads it.
+@use "theme" as *;
+
+.station-map {
+  display: block;
+
+  // Postcodes are written in capitals; the hint is not.
+  .postcode-search .form-control {
+    text-transform: uppercase;
+
+    &::placeholder {
+      text-transform: none;
+    }
+  }
+
+  // The submit button is as wide as its content, on one line: the magnifier, then "Search" from sm up
+  // (phones show the magnifier alone). Not .search: that is the app's search box, 14rem at least.
+  .postcode-search .search-button {
+    white-space: nowrap;
+    max-width: min-content;
+  }
+
+  // The postcode searched: a pin, the tip on the spot.
+  .postcode-marker span {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 34px;
+    font-size: 1.75rem;
+    color: $portal-amber;
+    filter: drop-shadow(0 2px 6px rgba($portal-ink, 0.9));
+  }
+
+  .map-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    border: 1px solid var(--portal-glass-border);
+  }
+
+  .map {
+    height: 22rem;
+    background: $portal-well;
+
+    @media (min-width: 992px) {
+      height: 28rem;
+    }
+  }
+
+  // A light tile set (OpenStreetMap's, by default) turned dark: colours inverted, hues turned back.
+  // Only the tiles: markers and controls keep their colours (config.json mapInvertTiles).
+  .map.inverted .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+  }
+
+  // Leaflet's controls, in the app's dark glass.
+  .leaflet-container {
+    font: inherit;
+    background: $portal-well;
+  }
+
+  .leaflet-bar {
+    border: 1px solid var(--portal-glass-border);
+    box-shadow: none;
+
+    a {
+      color: $portal-text;
+      background: rgba($portal-ink, 0.82);
+      border-bottom-color: var(--portal-glass-border);
+
+      &:hover {
+        background: rgba($portal-violet, 0.35);
+      }
+    }
+  }
+
+  // leaflet.css is linked after these rules, so they need its specificity plus one to win.
+  .leaflet-container .leaflet-control-attribution {
+    color: rgba($portal-text, 0.75);
+    background: rgba($portal-ink, 0.75);
+
+    a {
+      color: $portal-violet-light;
+    }
+  }
+
+  .map-status {
+    position: absolute;
+    z-index: 1000;
+    top: 0.75rem;
+    left: 3.5rem;
+    right: 3.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    pointer-events: none;
+  }
+
+  .map-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    background: rgba($portal-ink, 0.82);
+    border: 1px solid var(--portal-glass-border);
+  }
+
+  .locate {
+    position: absolute;
+    z-index: 1000;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+
+  // The user's position: a pulsing dot, inside a circle as wide as the fix's accuracy.
+  .user-location span {
+    display: block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: $portal-cyan;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 0 rgba($portal-cyan, 0.6);
+    animation: user-location-pulse 2s infinite;
+  }
+
+  .user-accuracy {
+    fill: $portal-cyan;
+    fill-opacity: 0.08;
+    stroke: $portal-cyan;
+    stroke-opacity: 0.35;
+    stroke-width: 1;
+  }
+
+  // A station: Leaflet puts the marker element, zero-size, on the station, and the tag hangs above it
+  // by its tip. Two lines: the first word of the brand, and below it, with a fuel, the price.
+  .station-marker:focus-visible {
+    outline: none;
+  }
+
+  .station-tag {
+    position: absolute;
+    left: 0;
+    bottom: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 7rem;
+    padding: 0.2rem 0.5rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-align: center;
+    color: $portal-text;
+    border-radius: 0.6rem;
+    background: rgba($portal-ink, 0.92);
+    border: 1px solid rgba($portal-teal, 0.75);
+    box-shadow: 0 0 12px -3px rgba($portal-teal, 0.8);
+    transform: translateX(-50%);
+    transform-origin: 50% 100%;
+    transition: transform 0.15s ease;
+    cursor: pointer;
+
+    // The tip, on the station.
+    &::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border: 5px solid transparent;
+      border-bottom: 0;
+      border-top-color: rgba($portal-teal, 0.75);
+    }
+  }
+
+  .station-tag-brand {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: $portal-teal-light;
+  }
+
+  .station-tag-price {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .station-tag.no-price .station-tag-price {
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+  }
+
+  .station-marker:hover .station-tag,
+  .station-marker:focus-visible .station-tag {
+    transform: translateX(-50%) scale(1.08);
+  }
+
+  .station-marker:focus-visible .station-tag {
+    outline: 2px solid $portal-amber-light;
+    outline-offset: 2px;
+  }
+
+  .station-marker.is-selected .station-tag {
+    color: $portal-ink;
+    background: $portal-amber;
+    border-color: #fff;
+    box-shadow: 0 0 18px rgba($portal-amber, 0.9);
+    transform: translateX(-50%) scale(1.12);
+
+    &::after {
+      border-top-color: #fff;
+    }
+
+    .station-tag-brand,
+    .station-tag-price {
+      color: $portal-ink;
+    }
+  }
+
+  // The cheapest in view: a yellow star on the top-right corner of the tag, and of the row's icon in
+  // the list (StationMap.cheapest).
+  .station-tag-star,
+  .cheapest-star {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font-size: 0.85rem;
+    line-height: 1;
+    color: $portal-amber;
+    filter: drop-shadow(0 0 2px rgba($portal-ink, 0.95)) drop-shadow(0 0 6px rgba($portal-amber, 0.6));
+    transform: translate(45%, -45%);
+    pointer-events: none;
+  }
+
+  .station-tag-star {
+    display: none;
+  }
+
+  .station-marker.is-cheapest .station-tag-star {
+    display: block;
+  }
+
+  // The text beside the tag icon: wrapped lines start where the first one does, not under the icon.
+  .map-legend {
+    display: flex;
+    align-items: baseline;
+    margin-top: 0.5rem;
+  }
+
+  // The current price of the fuel shown, at the end of a row of the list.
+  .station-price {
+    flex-shrink: 0;
+    font-weight: 700;
+
+    &.not-sold {
+      font-weight: 400;
+      color: var(--bs-tertiary-color);
+    }
+  }
+
+  // Beside the map on wide screens, below it on narrow ones.
+  .station-list {
+    margin-top: 1rem;
+    max-height: 26rem;
+    overflow-y: auto;
+  }
+
+  @media (min-width: 992px) {
+    .station-side > :first-child {
+      margin-top: 0;
+    }
+
+    .station-pinned + .station-list {
+      max-height: 19rem;
+    }
+  }
+
+  .station-row {
+    padding: 0.5rem 0.75rem;
+    border-radius: 1rem;
+
+    & + .station-row {
+      border-top: 1px solid rgba($portal-line, 0.08);
+    }
+  }
+
+  .station-pinned {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-color: rgba($portal-amber, 0.45);
+  }
+
+  .station-row-main {
+    display: flex;
+    flex-grow: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0;
+    color: inherit;
+    text-align: start;
+    background: none;
+    border: 0;
+  }
+
+  .station-icon {
+    @include icon-square(2.25rem, 0.75rem, 1rem);
+    position: relative;
+    flex-shrink: 0;
+    color: $portal-teal-light;
+    background: rgba($portal-teal, 0.14);
+  }
+
+  .station-pinned .station-icon {
+    color: $portal-amber-light;
+    background: rgba($portal-amber, 0.16);
+  }
+
+  .station-address {
+    margin: 0.5rem 0 0 3rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+  }
+}
+
+@keyframes user-location-pulse {
+  70% {
+    box-shadow: 0 0 0 14px rgba($portal-cyan, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba($portal-cyan, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .station-map .user-location span {
+    animation: none;
+  }
+}

@@ -1,0 +1,72 @@
+// Tiles, icon boxes, chips, skeletons and empty states are shared: see src/styles.
+@use "theme" as *;
+
+.table-card {
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+.skeleton-row {
+  height: 3.25rem;
+}
+
+// A newer page or filter is on its way: the current rows stay, dimmed.
+.reloading {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.station-cell {
+  max-width: 16rem;
+}
+
+.address {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+
+.refuel-card {
+  padding: 1.1rem 1.25rem;
+  border-radius: 1.25rem;
+}
+
+.card-amount {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.card-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 1rem;
+  font-size: 0.875rem;
+
+  dt {
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+  }
+
+  dd {
+    margin: 0;
+    text-align: end;
+  }
+}
+
+// ng-bootstrap's pagination, in the glass look.
+.pager ::ng-deep .pagination {
+  --bs-pagination-bg: var(--portal-glass);
+  --bs-pagination-border-color: var(--portal-glass-border);
+  --bs-pagination-color: #{$portal-text};
+  --bs-pagination-hover-bg: #{rgba($portal-violet, 0.2)};
+  --bs-pagination-hover-color: #fff;
+  --bs-pagination-hover-border-color: var(--portal-glass-border);
+  --bs-pagination-active-bg: #{$portal-violet};
+  --bs-pagination-active-border-color: #{$portal-violet};
+  --bs-pagination-disabled-bg: transparent;
+  --bs-pagination-disabled-border-color: var(--portal-glass-border);
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem #{rgba($portal-violet, 0.35)};
+  margin-bottom: 0;
+}

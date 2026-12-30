@@ -6,7 +6,7 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
 - **Sign in** against `POST /auth/login`. Tokens are refreshed automatically; a Web Lock makes sure only one
   tab refreshes at a time, because the API ends the whole session if a refresh token is presented twice.
   Signing in lands on the home page, or on the page that sent you to sign in.
-- **Home** (`/`): a greeting in your time zone, a clock, shortcuts (Vault, Add a secret, and Users for
+- **Home** (`/`): a greeting in your time zone, a clock, shortcuts (Vault, Add a secret, Refuels, and Users for
   administrators) and placeholder cards for what is to come.
 - **Vault** (`/vault`): every TOTP/HOTP secret with recovery-code counts, search and filters.
 - **Secret** (`/vault/:id`): the live one-time code (computed in the browser with Web Crypto, with a
@@ -26,9 +26,22 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
   users starting with the API's default. A role is shown as its value with underscores as spaces and each
   word capitalized (`administrator` → Administrator, `read_only` → Read Only), so a role added to the API
   shows up without a front-end change. Administrators cannot change their own role.
+- **Refuels** (`/refuels`, the sidebar's Fuel section): every refuel of the shared vehicles, newest first, 20, 50
+  or 100 a page; or filtered by vehicle, by UK month or both, every match with totals (litres, £ paid, miles).
+  Each row has the station (its address on demand), the fuel and price, the amount paid (and the computed
+  one when the receipt differed), the mileage, the range and the fuel economy of the fuel bought there
+  (mpg, km/L, p/km, known once the vehicle's next refuel is logged). The latest refuel of each vehicle can be
+  deleted. Filters, page and page size live in the URL. See [Refuels](#refuels).
+- **Log a refuel** (`/refuels/new`, from the Refuels page): the vehicle (the default first) and its preferred
+  fuel, the time (now, or earlier in UK time), the station on a live GPS map or around a postcode (each
+  station tagged with its brand and its price of the preferred fuel, the cheapest in view starred), its
+  fuel at the price in effect then, the miles travelled, litres and range; the amount follows, and the
+  receipt's amount can replace it.
 - **Time zones**: every date and time is shown in the signed-in user's time zone (`users.timezone`, an
   IANA name such as `Asia/Hong_Kong`) on every device, or in the device's own zone when the account has
-  none. See [Time zones](#time-zones).
+  none, on the 24-hour clock. See [Time zones](#time-zones).
+- **Phones with a notch**: the layout keeps clear of the notch or Dynamic Island, the status bar and the
+  home indicator, in the browser and installed. See [The safe area](#the-safe-area).
 
 ## Requirements
 
@@ -41,7 +54,7 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
 ```bash
 pnpm install          # dependencies
 pnpm start            # dev server on http://localhost:4200 (no service worker)
-pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones, profile rules, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, and live code components
+pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones (and UK wall times), profile rules, refuel amounts, distances and fuel economy, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, live code, station map (Leaflet, GPS mocked), log-a-refuel and refuels pages, and the decimal places of number inputs
 pnpm build            # production build in dist/portal/browser, using the production API
 pnpm preview          # production build served on http://localhost:8080, with the service worker, using the local API
 ```
@@ -65,6 +78,54 @@ deployed files.
 
 When either API host changes, also update `connect-src` in the Content-Security-Policy in `src/index.html`.
 
+`config.json` may also set the refuel map's tiles: `mapTileUrl` (a Leaflet URL template),
+`mapAttribution` (HTML), `mapReferrerPolicy` (the `Referer` policy of the tile requests only) and
+`mapInvertTiles` (inverts the tiles' colours). Without them the map uses OpenStreetMap's standard tiles
+(`https://tile.openstreetmap.org/{z}/{x}/{y}.png`, © OpenStreetMap contributors), inverted so the light
+map looks dark. OpenStreetMap's [tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+allows light use like this app's, but refuses requests without a `Referer` (it answers an "Access
+blocked" tile); the app sends none anywhere else (`referrer: no-referrer` in `index.html`), so the tile
+layer sends the origin alone (`strict-origin-when-cross-origin`). Tiles load as images, which the
+Content-Security-Policy allows from any `https:` origin. For a dark tile set, set `mapInvertTiles` to
+`false`. (CARTO's free basemaps now answer every tile with "API KEY REQUIRED".)
+
+## Refuels
+
+The pages call `/vehicles`, `/refuels` and `/fuel/stations/{id}` (`../api/README.md`, "Refuel log";
+`../SPEC-Refuel.md`). Vehicles are added with SQL; the app only sets their preferred fuel.
+
+- **The map** (`src/app/refuel/station-map.ts`) is Leaflet 1.9, in the log-a-refuel page's lazy chunk. Its
+  stylesheet is the `leaflet` bundle of `angular.json` (built, not injected into `index.html`), linked when
+  a map is first shown. It follows the device's GPS (`watchPosition`), remembers the last position
+  (`portal.refuel-position` in `localStorage`, the start when location is off), and searches
+  `GET /fuel/nearby` around the map's centre whenever it stops moving (as far as its farthest corner, at
+  most 50 km and 100 stations). The stations in view are listed nearest first from the user's position.
+- **The preferred fuel** is chosen beside the vehicle and saved with it at once (`PATCH /vehicles/{registration}`),
+  for everyone, since vehicles are shared; it is preselected at the station chosen, before the fuel of
+  the vehicle's latest refuel. With one, each station's tag on the map shows the first word of its brand
+  above its current price of that fuel, in pence without the unit ("139.7", "155.0"; "—" where it is not
+  sold), the list shows the price too, and the cheapest in view have a yellow star on the corner of their
+  tag and of their list icon. The tags are built as elements, so a name from the feed is only ever text.
+- **Searching around a postcode** (above the map): a full postcode (`M15 5AS`, any case and spacing) or the
+  first half of one (`M15`) is looked up with `GET /fuel/postcode` (the API asks postcodes.io, so the app
+  itself still talks only to the API). The map centres there with a pin, and distances are measured from
+  the postcode until it is left (× in the field, or the "Centre on my location" button). It is the way in
+  when location is off, and when logging a refuel later, away from the station.
+- **Times and months are UK times** (Europe/London), whatever the user's time zone: refuels happen in the
+  UK, and the API groups them by UK month. "Earlier" is typed as a UK wall time (`zonedTimeToUtc`); in the
+  hour the clocks go back it means the first of the two, and the hour they go forward is refused.
+- **Mileage:** the opening mileage is the vehicle's last closing mileage; the user types the miles travelled,
+  and the closing mileage follows. On a vehicle's first refuel the page asks for the odometer reading and
+  sends the reading less the miles travelled as the opening mileage.
+- **Numbers** (the odometer reading, miles, litres, range and the amount paid) take at most two decimal
+  places, the scale of the columns they are stored in: the inputs refuse a third, typed, pasted or dropped
+  (`appDecimalPlaces`, `src/app/shared/decimal-places.ts`), and the API checks it too.
+- **The price** is the station's price row in effect at the refuel time. If another one was in effect by
+  the time the refuel is saved (`409`), the page shows it and offers to save with it.
+- **Amounts** are previewed as the API computes them (`amount.ts`: quantity × price ÷ 100, half-up to the
+  penny, in integer arithmetic); the API's figures are the ones stored. Fuel economy is never computed
+  here: the API sets it when the vehicle's next refuel is logged.
+
 ## Time zones
 
 `TimeZoneService` (`src/app/core/time/`) decides the zone every date is shown in:
@@ -76,11 +137,23 @@ When either API host changes, also update `connect-src` in the Content-Security-
 
 Absolute times go through the `dateTime` pipe (`src/app/shared/date-time.pipe.ts`), never Angular's
 `DatePipe`, which cannot take an IANA zone name: `{{ value | dateTime: 'mediumDate' }}`, or `'medium'`,
-`'long'` (with the zone, used in tooltips) and `'shortTime'`. Relative times ("3 minutes ago") do not
-depend on the zone. The account menu in the sidebar shows the zone in use and where it comes from.
+`'long'` (with the zone, used in tooltips) and `'shortTime'`. Every time is on the **24-hour clock**
+("Dec 20, 2026, 16:38:12 GMT+8", "16:38"), whatever the device's own setting; only the browser's own
+date and time inputs follow the device. Relative times ("3 minutes ago") do not depend on the zone. The
+account menu in the sidebar shows the zone in use and where it comes from.
 
 Administrators set a user's time zone from a list of the zones the browser knows, limited to the
 names the API accepts (Area/Location, or `UTC`); "Not set" stores `null`.
+
+## The safe area
+
+`index.html` asks for `viewport-fit=cover`, and the installed app's status bar is `black-translucent`, so on
+an iPhone with a notch or Dynamic Island the page runs under the status bar and the notch (and, at the
+bottom, the home indicator). `src/styles/_base.scss` sets `--portal-safe-top`, `-right`, `-bottom` and
+`-left` from `env(safe-area-inset-*)` (0 on other screens), and every fixed or sticky part keeps clear
+with them: the top bar's glass runs up behind the status bar while its buttons sit below it, and the
+sidebar, the page's padding, off-canvas menus, modals, toasts, the update banner, the floating add button,
+the sticky summary and the sign-in page allow for it too. A new fixed or sticky part needs the same.
 
 ## Avatars
 
@@ -101,7 +174,8 @@ when the image cannot be loaded. The Content-Security-Policy allows images from 
 | `src/app/totp/` | Vault, secret detail, add-secret page, QR scanner, live code, manual-entry form, modals |
 | `src/app/totp/otp/` | Base32, HOTP/TOTP generation and the `otpauth://` parser used for previews |
 | `src/app/admin/` | User administration page, detail panel, create-user, edit-user and reset-password modals, the shared profile and role fields and their rules |
-| `src/app/shared/` | Logo, avatars, clock, copy button, `dateTime` and relative-time pipes, toaster |
+| `src/app/refuel/` | Refuels page, log-a-refuel page, the station map (Leaflet), the `/vehicles`, `/refuels` and `/fuel` clients, and amounts, distances, fuel labels and fuel economy formatting |
+| `src/app/shared/` | Logo, avatars, clock, copy button, `dateTime` and relative-time pipes, toaster, and `appDecimalPlaces` (number inputs that refuse more decimal places than allowed) |
 | `src/styles/` | Every style used by more than one component. See [Styles](#styles). |
 | `public/` | Web manifest, `favicon.ico`, the app icons in `icons/` and the in-app logo `images/brand-logo.webp` (all made from one cat photo; the logo is square and rounded by CSS to match the icons; the favicon and the `icon-*` files are rounded rectangles with transparent corners; `maskable-*` and `apple-touch-icon.png` stay square, because Android and iOS round them themselves) |
 | `config/` | The runtime `config.json` for each build configuration (see Configuration) |
