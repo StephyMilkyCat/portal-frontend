@@ -29,14 +29,14 @@ import { MAX_DESCRIPTION_LENGTH, TotpSecret, displayIssuer, secretFields } from 
           id="edit-description"
           name="description"
           class="form-control"
-          rows="3"
+          rows="6"
           ngbAutofocus
           [attr.maxlength]="maxDescription"
           [ngModel]="description()"
           (ngModelChange)="description.set($event)"
         ></textarea>
         <div class="form-text d-flex justify-content-between gap-3">
-          <span>A note for yourself. It is not part of the URI.</span>
+          <span>A note for yourself, in Markdown. It is not part of the URI.</span>
           <span class="tabular-nums">{{ description().length }} / {{ maxDescription }}</span>
         </div>
         @if (error(); as message) {

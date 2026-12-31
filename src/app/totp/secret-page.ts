@@ -9,6 +9,7 @@ import { ToastService } from '../core/ui/toast.service';
 import { Avatar } from '../shared/avatar';
 import { CopyButton } from '../shared/copy-button';
 import { DateTimePipe } from '../shared/date-time.pipe';
+import { Markdown } from '../shared/markdown';
 import { RelativeTimePipe } from '../shared/relative-time.pipe';
 import { EditDescriptionModal } from './edit-description-modal';
 import { LiveCode } from './live-code';
@@ -26,7 +27,7 @@ import { VaultLock } from './vault-lock';
  */
 @Component({
   selector: 'app-secret-page',
-  imports: [RouterLink, DateTimePipe, NgbTooltip, QRCodeComponent, Avatar, CopyButton, LiveCode, RelativeTimePipe],
+  imports: [RouterLink, DateTimePipe, NgbTooltip, QRCodeComponent, Avatar, CopyButton, LiveCode, Markdown, RelativeTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './secret-page.html',
   styleUrl: './secret-page.scss',

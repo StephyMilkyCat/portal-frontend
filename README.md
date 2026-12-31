@@ -8,14 +8,18 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
   Signing in lands on the home page, or on the page that sent you to sign in.
 - **Home** (`/`): a greeting in your time zone, a clock, shortcuts (Refuels, Vault, and Users for
   administrators) and placeholder cards for what is to come.
-- **Vault** (`/vault`): every TOTP/HOTP secret with recovery-code counts, search and filters.
+- **Vault** (`/vault`): every TOTP/HOTP secret with recovery-code counts, search and filters. A card shows
+  the start of the description as plain words, without its Markdown.
 - **Secret** (`/vault/:id`): the live one-time code (computed in the browser with Web Crypto, with a
   countdown ring), every parameter, and two locked panes: the **QR code**, **otpauth:// URI** and secret
   key, and the **recovery codes** (mark used/unused, copy, replace). **Unlock** asks for the password
   again (`POST /totp/unlock`) and unlocks the whole vault, every secret, for two minutes; the API sends
   the URI and codes only then (`GET /totp/{id}/reveal`). While it is unlocked an amber pill in the
   sidebar (on phones, the top bar) counts down and locks the vault when pressed, as do the panes' **Lock**
-  buttons. When the time runs out every page locks again. Of a saved secret only the description can be
+  buttons. When the time runs out every page locks again. The description, if any, comes last in the side
+  column, below the recovery codes, so on a narrow screen it ends the page. It is written in **Markdown**
+  (GitHub-flavoured, by `marked`): a single line break stays a line break, links open in a new tab, task
+  lists show boxes, and HTML typed in it is shown as typed. Angular's sanitizer cleans the result too. Of a saved secret only the description can be
   edited (and, once unlocked, the recovery codes replaced); anything else means deleting it and adding it
   again.
 - **Add a secret** (`/vault/new`, from the Vault page; it has no item in the sidebar): **scan a QR code** with the camera, or drop, paste or upload a screenshot;
@@ -56,7 +60,7 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
 ```bash
 pnpm install          # dependencies
 pnpm start            # dev server on http://localhost:4200 (no service worker)
-pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones (and UK wall times), profile rules, refuel amounts, distances and fuel economy, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, live code, station map (Leaflet, GPS mocked), log-a-refuel and refuels pages, the decimal places of number inputs, and on phones the breadcrumbs, back and pull to reload
+pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones (and UK wall times), profile rules, refuel amounts, distances and fuel economy, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, live code, station map (Leaflet, GPS mocked), log-a-refuel and refuels pages, the decimal places of number inputs, Markdown descriptions, and on phones the breadcrumbs, back and pull to reload
 pnpm build            # production build in dist/portal/browser, using the production API
 pnpm preview          # production build served on http://localhost:8080, with the service worker, using the local API
 ```
@@ -195,7 +199,7 @@ when the image cannot be loaded. The Content-Security-Policy allows images from 
 | `src/app/totp/otp/` | Base32, HOTP/TOTP generation and the `otpauth://` parser used for previews |
 | `src/app/admin/` | User administration page, detail panel, create-user, edit-user and reset-password modals, the shared profile and role fields and their rules |
 | `src/app/refuel/` | Refuels page, log-a-refuel page, the station map (Leaflet), the `/vehicles`, `/refuels` and `/fuel` clients, and amounts, distances, fuel labels and fuel economy formatting |
-| `src/app/shared/` | Logo, avatars, clock, copy button, `dateTime` and relative-time pipes, toaster, and `appDecimalPlaces` (number inputs that refuse more decimal places than allowed) |
+| `src/app/shared/` | Logo, avatars, clock, copy button, `dateTime` and relative-time pipes, toaster, `appDecimalPlaces` (number inputs that refuse more decimal places than allowed), and `app-markdown` with the `markdownText` pipe (Markdown as HTML, or as one line of plain words) |
 | `src/styles/` | Every style used by more than one component. See [Styles](#styles). |
 | `public/` | Web manifest, `favicon.ico`, the app icons in `icons/` and the in-app logo `images/brand-logo.webp` (all made from one cat photo; the logo is square and rounded by CSS to match the icons; the favicon and the `icon-*` files are rounded rectangles with transparent corners; `maskable-*` and `apple-touch-icon.png` stay square, because Android and iOS round them themselves) |
 | `config/` | The runtime `config.json` for each build configuration (see Configuration) |

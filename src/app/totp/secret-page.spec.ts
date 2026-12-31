@@ -166,4 +166,20 @@ describe('secret page', () => {
     expect(page.querySelector('.code-list')).toBeNull();
     expect(page.textContent).toContain('No recovery codes stored. Use Replace');
   });
+
+  it('shows the description last in the side column, below the recovery codes, and none when there is none', async () => {
+    const { page } = await setUp({ ...SECRET, description: '**Work** account.\nThe backup phone has it too.' }, REVEAL);
+    const sections = [...page.querySelectorAll('.col-xl-5 section')];
+    const eyebrows = sections.map((section) => section.querySelector('.eyebrow')?.textContent?.trim());
+
+    expect(eyebrows).toEqual(['Recovery codes', 'Description']);
+    expect(sections[1].querySelector('.description strong')?.textContent).toBe('Work'); // Markdown
+    expect(sections[1].querySelector('.description br')).not.toBeNull(); // the line break kept
+    expect(page.querySelector('header .description')).toBeNull(); // no longer under the issuer
+
+    TestBed.resetTestingModule();
+    const without = await setUp(SECRET, REVEAL);
+    expect(without.page.querySelector('.description')).toBeNull();
+    expect(without.page.textContent).not.toContain('Description');
+  });
 });

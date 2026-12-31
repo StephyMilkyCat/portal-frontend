@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiError } from '../core/api/api-error';
 import { Avatar } from '../shared/avatar';
 import { DateTimePipe } from '../shared/date-time.pipe';
+import { MarkdownTextPipe } from '../shared/markdown';
 import { RelativeTimePipe } from '../shared/relative-time.pipe';
 import { TotpApi } from './totp-api';
 import { TotpSummary, displayIssuer } from './totp.models';
@@ -15,7 +16,7 @@ type Sort = 'name' | 'recent';
 /** GET /totp: the caller's secrets, without secret values. */
 @Component({
   selector: 'app-vault-page',
-  imports: [FormsModule, RouterLink, Avatar, DateTimePipe, RelativeTimePipe],
+  imports: [FormsModule, RouterLink, Avatar, DateTimePipe, MarkdownTextPipe, RelativeTimePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vault-page.html',
   styleUrl: './vault-page.scss',
