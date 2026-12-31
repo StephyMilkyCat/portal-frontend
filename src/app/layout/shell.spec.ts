@@ -143,6 +143,7 @@ describe('shell, on phones', () => {
       ['vault/new', 'vault'],
       ['vault/:id', 'vault'],
       ['refuels/new', 'refuels'],
+      ['admin/email-recipients/:id', 'admin/email-recipients'],
     ]);
     for (const [, parent] of parents) {
       expect(typeof pages.find((page) => page.path === parent)?.title, parent).toBe('string');

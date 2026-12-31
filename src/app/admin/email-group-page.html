@@ -1,0 +1,134 @@
+<a routerLink="/admin/email-recipients" class="back-link">
+  <i class="bi bi-arrow-left"></i> Email recipients
+</a>
+
+@if (loading()) {
+  <div class="skeleton section mb-4" style="height: 8rem"></div>
+  <div class="skeleton section" style="height: 18rem"></div>
+} @else if (error(); as problem) {
+  <div class="glass empty-state rise-in">
+    <div class="icon-tile icon-tile-lg floating mx-auto mb-4" [class.tone-rose]="problem.status !== 404">
+      <i class="bi" [class]="problem.status === 404 ? 'bi-question-octagon' : 'bi-cloud-slash'"></i>
+    </div>
+    <h1 class="h4">{{ problem.status === 404 ? 'This group does not exist' : 'The group could not be loaded' }}</h1>
+    <p class="text-body-secondary">{{ problem.status === 404 ? 'It may have been deleted.' : problem.message }}</p>
+    <div class="d-flex gap-2 justify-content-center">
+      <a routerLink="/admin/email-recipients" class="btn btn-glass">Back to the groups</a>
+      @if (problem.status !== 404) {
+        <button type="button" class="btn btn-gradient" (click)="load()">Try again</button>
+      }
+    </div>
+  </div>
+} @else if (group(); as g) {
+  <header class="page-header rise-in">
+    <div class="me-auto min-w-0">
+      <div class="eyebrow mb-2"><i class="bi bi-envelope-at me-1"></i> Email recipient group</div>
+      <h1 class="page-title mb-1 text-break">{{ g.name }}</h1>
+      @if (g.description) {
+        <p class="description text-body-secondary mb-0">{{ g.description }}</p>
+      }
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-glass" (click)="edit()"><i class="bi bi-pencil me-2"></i>Edit group</button>
+      <button type="button" class="btn btn-outline-danger" (click)="remove()"><i class="bi bi-trash3 me-2"></i>Delete</button>
+    </div>
+  </header>
+
+  <section class="glass table-card rise-in delay-1">
+    <div class="d-flex flex-wrap gap-2 align-items-center p-3 p-md-4 pb-md-3">
+      <div class="search flex-grow-1">
+        <i class="bi bi-search"></i>
+        <input
+          type="search"
+          class="form-control"
+          placeholder="Search by name or address…"
+          aria-label="Search addresses"
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+        />
+      </div>
+      <div class="nav nav-pills nav-pills-glass flex-nowrap overflow-auto" role="group" aria-label="Field">
+        <button type="button" class="nav-link" [class.active]="filter() === 'all'" (click)="filter.set('all')">
+          All <span class="ms-1 tabular-nums">{{ g.individuals.length }}</span>
+        </button>
+        @for (field of fields; track field.id) {
+          <button type="button" class="nav-link" [class.active]="filter() === field.id" (click)="filter.set(field.id)">
+            {{ field.label }} <span class="ms-1 tabular-nums">{{ g.recipientCounts[field.id] }}</span>
+          </button>
+        }
+      </div>
+      <button type="button" class="btn btn-gradient" (click)="add()">
+        <i class="bi bi-plus-lg"></i><span class="ms-2">Add address</span>
+      </button>
+    </div>
+
+    @if (!g.individuals.length) {
+      <div class="empty-state">
+        <div class="icon-tile floating tone-violet mx-auto mb-4"><i class="bi bi-person-plus"></i></div>
+        <h2 class="h5">No addresses yet</h2>
+        <p class="text-body-secondary">Add who receives the group's mail, as To, Cc or Bcc.</p>
+      </div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Field</th>
+              <th>Recipient</th>
+              <th class="d-none d-md-table-cell">Added</th>
+              <th class="pe-4"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody class="stagger">
+            @for (recipient of visible(); track recipient.id; let i = $index) {
+              <tr [style.--i]="i" [class.busy]="busy().has(recipient.id)">
+                <td class="ps-4">
+                  <span class="badge field-badge" [class]="badge(recipient)">{{ label(recipient) }}</span>
+                </td>
+                <td class="min-w-0">
+                  @if (recipient.name) {
+                    <div class="fw-semibold text-break">{{ recipient.name }}</div>
+                    <div class="small text-body-secondary text-break">{{ recipient.email }}</div>
+                  } @else {
+                    <div class="text-break">{{ recipient.email }}</div>
+                  }
+                </td>
+                <td class="d-none d-md-table-cell" [title]="recipient.createdAtUtc | dateTime: 'long'">{{ recipient.createdAtUtc | relativeTime }}</td>
+                <td class="pe-4 text-end text-nowrap">
+                  <button
+                    type="button"
+                    class="btn btn-glass btn-icon btn-sm me-1"
+                    ngbTooltip="Edit"
+                    [attr.aria-label]="'Edit ' + recipient.email"
+                    [disabled]="busy().has(recipient.id)"
+                    (click)="editRecipient(recipient)"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-glass btn-icon btn-sm text-danger"
+                    ngbTooltip="Remove"
+                    [attr.aria-label]="'Remove ' + recipient.email"
+                    [disabled]="busy().has(recipient.id)"
+                    (click)="removeRecipient(recipient)"
+                  >
+                    @if (busy().has(recipient.id)) {
+                      <span class="spinner-border spinner-border-sm"></span>
+                    } @else {
+                      <i class="bi bi-x-lg"></i>
+                    }
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="text-center text-body-secondary py-5">No addresses match.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

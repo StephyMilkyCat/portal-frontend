@@ -1,0 +1,103 @@
+<header class="page-header">
+  <div class="me-auto">
+    <div class="eyebrow mb-2"><i class="bi bi-shield-check me-1"></i> Administration</div>
+    <h1 class="page-title mb-0">Email <span class="text-gradient">recipients</span></h1>
+  </div>
+  <button type="button" class="btn btn-gradient px-4" (click)="create()">
+    <i class="bi bi-plus-lg me-2"></i> New group
+  </button>
+</header>
+
+<section class="glass table-card rise-in">
+  <div class="d-flex flex-wrap gap-2 align-items-center p-3 p-md-4 pb-md-3">
+    <div class="search flex-grow-1">
+      <i class="bi bi-search"></i>
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search by name or description…"
+        aria-label="Search groups"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      />
+    </div>
+    <button type="button" class="btn btn-glass btn-icon" ngbTooltip="Reload" aria-label="Reload" (click)="load()">
+      <i class="bi bi-arrow-clockwise"></i>
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="px-4 pb-4">
+      @for (i of [0, 1, 2]; track i) {
+        <div class="skeleton skeleton-row mb-3"></div>
+      }
+    </div>
+  } @else if (error(); as message) {
+    <div class="empty-state">
+      <div class="icon-tile floating tone-rose mx-auto mb-4"><i class="bi bi-cloud-slash"></i></div>
+      <p class="text-body-secondary">{{ message }}</p>
+      <button type="button" class="btn btn-glass" (click)="load()">Try again</button>
+    </div>
+  } @else if (!groups().length) {
+    <div class="empty-state">
+      <div class="icon-tile floating tone-violet mx-auto mb-4"><i class="bi bi-envelope-at"></i></div>
+      <h2 class="h5">No recipient groups yet</h2>
+      <p class="text-body-secondary">A group lists who receives a mail: its To, Cc and Bcc addresses.</p>
+      <button type="button" class="btn btn-gradient" (click)="create()"><i class="bi bi-plus-lg me-2"></i>New group</button>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-4">Group</th>
+            @for (field of fields; track field.id) {
+              <th class="text-end">{{ field.label }}</th>
+            }
+            <th class="d-none d-md-table-cell">Updated</th>
+            <th class="pe-4"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="stagger">
+          @for (group of visible(); track group.id; let i = $index) {
+            <tr class="clickable" [style.--i]="i" [class.busy]="busy().has(group.id)" (click)="open(group)">
+              <td class="ps-4">
+                <div class="fw-semibold text-break">{{ group.name }}</div>
+                @if (group.description) {
+                  <div class="small text-body-secondary text-truncate group-description" [title]="group.description">{{ group.description }}</div>
+                }
+              </td>
+              @for (field of fields; track field.id) {
+                <td class="text-end tabular-nums" [class.text-body-tertiary]="!group.recipientCounts[field.id]">
+                  {{ group.recipientCounts[field.id] }}
+                </td>
+              }
+              <td class="d-none d-md-table-cell" [title]="group.updatedAtUtc | dateTime: 'long'">{{ group.updatedAtUtc | relativeTime }}</td>
+              <td class="pe-4 text-end" (click)="$event.stopPropagation()">
+                <div ngbDropdown placement="bottom-end" container="body">
+                  <button type="button" class="btn btn-glass btn-icon btn-sm" ngbDropdownToggle aria-label="Actions" [disabled]="busy().has(group.id)">
+                    @if (busy().has(group.id)) {
+                      <span class="spinner-border spinner-border-sm"></span>
+                    } @else {
+                      <i class="bi bi-three-dots"></i>
+                    }
+                  </button>
+                  <div ngbDropdownMenu>
+                    <button ngbDropdownItem type="button" (click)="open(group)"><i class="bi bi-people"></i> Addresses</button>
+                    <button ngbDropdownItem type="button" (click)="edit(group)"><i class="bi bi-pencil"></i> Edit group</button>
+                    <div class="dropdown-divider"></div>
+                    <button ngbDropdownItem type="button" class="text-danger" (click)="remove(group)"><i class="bi bi-trash3"></i> Delete group</button>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center text-body-secondary py-5">No groups match.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

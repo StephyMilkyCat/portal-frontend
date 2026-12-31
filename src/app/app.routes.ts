@@ -57,6 +57,19 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadComponent: () => import('./admin/users-page').then((m) => m.UsersPage),
       },
+      {
+        path: 'admin/email-recipients',
+        title: 'Email recipients',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./admin/email-groups-page').then((m) => m.EmailGroupsPage),
+      },
+      {
+        path: 'admin/email-recipients/:id',
+        title: 'Recipient group',
+        canActivate: [adminGuard],
+        data: { parent: 'admin/email-recipients' },
+        loadComponent: () => import('./admin/email-group-page').then((m) => m.EmailGroupPage),
+      },
     ],
   },
   {

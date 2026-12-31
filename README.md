@@ -30,6 +30,11 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
   users starting with the API's default. A role is shown as its value with underscores as spaces and each
   word capitalized (`administrator` → Administrator, `read_only` → Read Only), so a role added to the API
   shows up without a front-end change. Administrators cannot change their own role.
+- **Email recipients** (`/admin/email-recipients`, administrators only, under Administration): the groups
+  of addresses outgoing mail is sent to, with their To, Cc and Bcc counts; create, rename and delete
+  them. A group's page (`/admin/email-recipients/:id`) lists its addresses (To, then Cc, then Bcc),
+  filters and searches them, and adds, edits and removes them in a dialog: an address, an optional name
+  shown with it, and its field. A new group opens straight away, to add its addresses.
 - **Refuels** (`/refuels`, the sidebar's Fuel section): every refuel of the shared vehicles, newest first, 20, 50
   or 100 a page; or filtered by vehicle, by UK month or both, every match with totals (litres, £ paid, miles).
   Each row has the station (its address on demand), the fuel and price, the amount paid (and the computed
@@ -60,7 +65,7 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
 ```bash
 pnpm install          # dependencies
 pnpm start            # dev server on http://localhost:4200 (no service worker)
-pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones (and UK wall times), profile rules, refuel amounts, distances and fuel economy, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, live code, station map (Leaflet, GPS mocked), log-a-refuel and refuels pages, the decimal places of number inputs, Markdown descriptions, and on phones the breadcrumbs, back and pull to reload
+pnpm test             # unit tests (Vitest): OTP generation (RFC 4226/6238 vectors), URI parsing, time zones (and UK wall times), profile rules, refuel amounts, distances and fuel economy, and the role field, home page, vault page, secret page (locked panes), vault lock and its countdown, unlock and description dialogs, live code, station map (Leaflet, GPS mocked), log-a-refuel and refuels pages, the decimal places of number inputs, Markdown descriptions, email recipient groups and their addresses, and on phones the breadcrumbs, back and pull to reload
 pnpm build            # production build in dist/portal/browser, using the production API
 pnpm preview          # production build served on http://localhost:8080, with the service worker, using the local API
 ```
@@ -197,7 +202,7 @@ when the image cannot be loaded. The Content-Security-Policy allows images from 
 | `src/app/layout/` | The signed-in shell (sidebar; on phones a top bar with back, the off-canvas menu and pull to reload, and breadcrumbs), its page trail and the 404 page |
 | `src/app/totp/` | Vault, secret detail, add-secret page, QR scanner, live code, manual-entry form, modals |
 | `src/app/totp/otp/` | Base32, HOTP/TOTP generation and the `otpauth://` parser used for previews |
-| `src/app/admin/` | User administration page, detail panel, create-user, edit-user and reset-password modals, the shared profile and role fields and their rules |
+| `src/app/admin/` | User administration page, detail panel, create-user, edit-user and reset-password modals, the shared profile and role fields and their rules; the email recipient groups page, a group's page, and the group and address dialogs (`email-*`) |
 | `src/app/refuel/` | Refuels page, log-a-refuel page, the station map (Leaflet), the `/vehicles`, `/refuels` and `/fuel` clients, and amounts, distances, fuel labels and fuel economy formatting |
 | `src/app/shared/` | Logo, avatars, clock, copy button, `dateTime` and relative-time pipes, toaster, `appDecimalPlaces` (number inputs that refuse more decimal places than allowed), and `app-markdown` with the `markdownText` pipe (Markdown as HTML, or as one line of plain words) |
 | `src/styles/` | Every style used by more than one component. See [Styles](#styles). |

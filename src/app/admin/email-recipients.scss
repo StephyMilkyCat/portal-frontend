@@ -1,0 +1,33 @@
+// The email recipient pages. Tiles, the search box, skeletons and empty states are shared: see src/styles.
+
+.table-card {
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+.skeleton-row {
+  height: 3.25rem;
+}
+
+tbody tr.clickable {
+  cursor: pointer;
+}
+
+tbody tr.busy {
+  opacity: 0.6;
+}
+
+// The counts and the field badges are as wide in every row, so the columns line up.
+.field-badge {
+  min-width: 2.6rem;
+}
+
+.description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// One line of a long description in the list; the whole text is its title.
+.group-description {
+  max-width: 28rem;
+}
