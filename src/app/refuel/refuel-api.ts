@@ -1,7 +1,16 @@
 import { Injectable, inject } from '@angular/core';
 
 import { ApiClient } from '../core/api/api-client';
-import { CreatedRefuel, RefuelInput, RefuelMonth, RefuelPage, RefuelQuery, Vehicle } from './refuel.models';
+import {
+  CreatedRefuel,
+  RefuelEmailRequest,
+  RefuelEmailResult,
+  RefuelInput,
+  RefuelMonth,
+  RefuelPage,
+  RefuelQuery,
+  Vehicle,
+} from './refuel.models';
 
 /** /vehicles and /refuels of the Portal API (api/README.md "Refuel log"). */
 @Injectable({ providedIn: 'root' })
@@ -34,6 +43,14 @@ export class RefuelApi {
   /** A 409 when the price is not the one in effect at the refuel time (ApiError.problem.currentPrice). */
   create(input: RefuelInput): Promise<CreatedRefuel> {
     return this.api.post('/refuels', input);
+  }
+
+  /**
+   * Mails a saved refuel's Refuel Report (HTML and a one-page PDF) to recipient groups, one mail per group.
+   * Administrators only. Each group's result says whether its mail went.
+   */
+  email(id: string, request: RefuelEmailRequest): Promise<RefuelEmailResult> {
+    return this.api.post(`/refuels/${encodeURIComponent(id)}/emails`, request);
   }
 
   /** Only the latest refuel of a vehicle: a 409 for any other. */

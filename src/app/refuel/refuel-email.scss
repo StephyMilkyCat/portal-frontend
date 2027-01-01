@@ -1,0 +1,52 @@
+// The add-refuel page's Email section.
+@use "theme" as *;
+
+// A selected group's addresses, and an ad-hoc group's fields.
+.preview {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--portal-glass-border);
+  border-radius: 0.9rem;
+  background: rgba($portal-well, 0.35);
+}
+
+.adhoc {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
+}
+
+.member-row,
+.adhoc-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.6rem;
+
+  & + & {
+    margin-top: 0.45rem;
+  }
+}
+
+.adhoc-row {
+  align-items: center;
+}
+
+.field-badge {
+  justify-self: start;
+  min-width: 2.6rem;
+}
+
+.members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  min-width: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.adhoc-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}

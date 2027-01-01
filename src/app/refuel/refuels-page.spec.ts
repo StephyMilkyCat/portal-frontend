@@ -150,7 +150,7 @@ describe('refuels page', () => {
     const paid = latest.querySelectorAll('td')[5];
     expect([...paid.querySelectorAll('div')].map((line) => view.text(line))).toEqual(['£56.10', '£56.05 computed']);
     expect(view.text(latest.querySelector('.economy'))).toBe('After next refuel');
-    expect([...completed.querySelectorAll('.economy div')].map((line) => view.text(line))).toEqual(['36.9 mpg', '13.06 km/L · 10.7 p/km']);
+    expect([...completed.querySelectorAll('.economy div')].map((line) => view.text(line))).toEqual(['36.888 mpg', '13.059 km/L · 10.698 p/km']);
     expect(view.text(missing.querySelector('.economy'))).toBe('—');
   });
 
@@ -166,7 +166,7 @@ describe('refuels page', () => {
       ['Travelled', '312.4 mi'],
       ['Mileage', '45,210.0 → 45,522.4'],
       ['Range', '38 → 455 mi'],
-      ['Economy', '36.9 mpg · 13.06 km/L · 10.7 p/km'],
+      ['Economy', '36.888 mpg · 13.059 km/L · 10.698 p/km'],
     ]);
     expect(view.page.querySelector('.refuel-card .chip')).toBeNull();
   });

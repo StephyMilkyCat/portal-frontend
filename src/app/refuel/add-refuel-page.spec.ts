@@ -9,6 +9,10 @@ import { PwaService } from '../core/pwa/pwa.service';
 import { TimeZoneService } from '../core/time/time-zone.service';
 import { ConfirmService } from '../core/ui/confirm.service';
 import { ToastService } from '../core/ui/toast.service';
+import { EmailRecipientsApi } from '../admin/email-recipients-api';
+import { EmailRecipientGroup } from '../admin/email-recipients.models';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { AuthService } from '../core/auth/auth.service';
 import { AddRefuelPage } from './add-refuel-page';
 import { FuelApi } from './fuel-api';
 import { RefuelApi } from './refuel-api';
@@ -75,7 +79,12 @@ async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   }
 }
 
-async function setUp(vehicles: Vehicle[] = [COROLLA, FIESTA]) {
+/** Recipient groups for the Email section, which administrators see. */
+const GROUPS: EmailRecipientGroup[] = [
+  { id: 'g1', name: 'Fuel reports', description: null, recipientCounts: { to: 1, cc: 1, bcc: 0 }, createdAtUtc: '', updatedAtUtc: '' },
+];
+
+async function setUp(vehicles: Vehicle[] = [COROLLA, FIESTA], { admin = false, emailResults = [{ name: 'Fuel reports', groupId: 'g1', recipientCount: 2, sent: true, error: null as string | null }] } = {}) {
   const refuels = {
     vehicles: vi.fn(async () => vehicles),
     setPreferredFuel: vi.fn(
@@ -84,7 +93,12 @@ async function setUp(vehicles: Vehicle[] = [COROLLA, FIESTA]) {
         preferredFuelType,
       }),
     ),
-    create: vi.fn(async (): Promise<CreatedRefuel> => ({ completedRefuel: null, vehicle: COROLLA, station: STATION, finalAmount: 56.05 }) as unknown as CreatedRefuel),
+    create: vi.fn(async (): Promise<CreatedRefuel> => ({ id: 'r-new', completedRefuel: null, vehicle: COROLLA, station: STATION, finalAmount: 56.05 }) as unknown as CreatedRefuel),
+    email: vi.fn(async () => ({ subject: 'Refuel report', attachment: 'report.pdf', results: emailResults })),
+  };
+  const recipients = {
+    list: vi.fn(async () => GROUPS),
+    get: vi.fn(async () => ({ ...GROUPS[0], individuals: [] })),
   };
   const fuel = { station: vi.fn(async () => NOW_PRICES) };
   const confirm = { confirm: vi.fn(async () => true) };
@@ -97,6 +111,9 @@ async function setUp(vehicles: Vehicle[] = [COROLLA, FIESTA]) {
       { provide: ConfirmService, useValue: confirm },
       { provide: ToastService, useValue: toasts },
       { provide: PwaService, useValue: { online: signal(true) } },
+      { provide: EmailRecipientsApi, useValue: recipients },
+      { provide: NgbModal, useValue: { open: vi.fn(() => ({ componentInstance: { init: vi.fn() }, result: Promise.resolve(GROUPS) })) } },
+      ...(admin ? [{ provide: AuthService, useValue: { profile: signal({ role: 'administrator' }) } }] : []),
     ],
   });
   TestBed.overrideComponent(AddRefuelPage, { remove: { imports: [StationMap] }, add: { imports: [StationMapStub] } });
@@ -367,6 +384,46 @@ describe('log a refuel', () => {
     await view.type('#range-before', '300');
     await view.type('#range-after', '250');
     expect(view.page.querySelector('.range-warning')).not.toBeNull();
+  });
+
+  it('lets an administrator mail the report to recipient groups once the refuel is saved', async () => {
+    const view = await setUp(undefined, { admin: true });
+    await view.chooseStation(STATION);
+    await view.fillReadings();
+    await view.click('#send-email');
+
+    await view.click('button.save');
+    expect(view.refuels.create).not.toHaveBeenCalled(); // no group chosen yet
+    expect(view.text()).toContain('Choose a recipient group, or add an ad-hoc group.');
+
+    await view.click('.choose-groups');
+    expect(view.text()).toContain('Fuel reports');
+    expect(view.page.querySelector('.summary-list')?.textContent).toContain('1 mail, one per group');
+    await view.click('button.save');
+
+    expect(view.refuels.create).toHaveBeenCalledTimes(1);
+    expect(view.refuels.email).toHaveBeenCalledWith('r-new', { groupIds: ['g1'], adhocGroups: [] });
+    expect(view.toasts.success).toHaveBeenCalledWith('Report emailed', 'Fuel reports');
+    expect(view.navigate).toHaveBeenCalledWith(['/refuels'], { replaceUrl: true });
+  });
+
+  it('keeps the refuel, and names the group, when a mail is not sent', async () => {
+    const failed = [{ name: 'Fuel reports', groupId: 'g1', recipientCount: 2, sent: false, error: 'The mail server refused it: 553' }];
+    const view = await setUp(undefined, { admin: true, emailResults: failed });
+    await view.chooseStation(STATION);
+    await view.fillReadings();
+    await view.click('#send-email');
+    await view.click('.choose-groups');
+
+    await view.click('button.save');
+
+    expect(view.toasts.warning).toHaveBeenCalledWith('1 of 1 mails not sent', 'Fuel reports: The mail server refused it: 553');
+    expect(view.navigate).toHaveBeenCalledWith(['/refuels'], { replaceUrl: true });
+  });
+
+  it('offers no Email section to a user who is not an administrator', async () => {
+    const view = await setUp();
+    expect(view.page.querySelector('#send-email')).toBeNull();
   });
 
   it('says how to add a vehicle when there is none', async () => {

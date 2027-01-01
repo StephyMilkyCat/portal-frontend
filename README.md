@@ -45,7 +45,11 @@ An installable, offline-ready **progressive web app** for the Milky Cat API (`..
   fuel, the time (now, or earlier in UK time), the station on a live GPS map or around a postcode (each
   station tagged with its brand and its price of the preferred fuel, the cheapest in view starred), its
   fuel at the price in effect then, the miles travelled, litres and range; the amount follows, and the
-  receipt's amount can replace it.
+  receipt's amount can replace it. Administrators can also **email the report** (its Refuel Report) once it is saved: to
+  recipient groups picked in a dialog (searchable, with a Selected filter, however many there are),
+  each previewed with its addresses, and to ad-hoc To/Cc/Bcc groups typed for this refuel only (an
+  address, or `"First Last" <address>`). Every
+  group gets its own mail, with the report as HTML and a one-page PDF (`POST /refuels/{id}/emails`).
 - **Time zones**: every date and time is shown in the signed-in user's time zone (`users.timezone`, an
   IANA name such as `Asia/Hong_Kong`) on every device, or in the device's own zone when the account has
   none, on the 24-hour clock. See [Time zones](#time-zones).

@@ -6,8 +6,10 @@ const FIGURES = { milesPerGallon: 36.888, kmPerLitre: 13.059, pricePerKm: 10.698
 const NONE = { milesPerGallon: null, kmPerLitre: null, pricePerKm: null };
 
 describe('fuel economy', () => {
-  it("formats the API's figures: mpg and p/km to 1 decimal, km/L to 2", () => {
-    expect(formatEconomy(FIGURES)).toBe('36.9 mpg · 13.06 km/L · 10.7 p/km');
+  it("formats the API's figures to three decimals each", () => {
+    expect(formatEconomy(FIGURES)).toBe('36.888 mpg · 13.059 km/L · 10.698 p/km');
+    // Rounded, and padded with zeros, to three decimals.
+    expect(formatEconomy({ milesPerGallon: 40, kmPerLitre: 14.1236, pricePerKm: 9.5 })).toBe('40.000 mpg · 14.124 km/L · 9.500 p/km');
     expect(formatEconomy(NONE)).toBeNull();
   });
 

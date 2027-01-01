@@ -3,6 +3,7 @@ import { FormsModule, NgModel } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 import { ApiError, ProblemDetails } from '../core/api/api-error';
+import { AuthService } from '../core/auth/auth.service';
 import { PwaService } from '../core/pwa/pwa.service';
 import { TimeZoneService } from '../core/time/time-zone.service';
 import { formatDateTime, zonedInputValue, zonedTimeToUtc } from '../core/time/time-zones';
@@ -14,7 +15,18 @@ import { FuelApi } from './fuel-api';
 import { formatEconomy } from './fuel-economy';
 import { FUEL_TYPES, fuelCode, fuelLabel, fuelName } from './fuel-labels';
 import { RefuelApi } from './refuel-api';
-import { NearbyStation, RefuelInput, StationDetail, StationPrice, UK_ZONE, Vehicle, stationName } from './refuel.models';
+import { RefuelEmail } from './refuel-email';
+import {
+  CreatedRefuel,
+  NearbyStation,
+  RefuelEmailRequest,
+  RefuelInput,
+  StationDetail,
+  StationPrice,
+  UK_ZONE,
+  Vehicle,
+  stationName,
+} from './refuel.models';
 import { StationMap } from './station-map';
 
 const MAX_MILEAGE = 999_999.99;
@@ -76,7 +88,7 @@ function check(text: string, rule: Rule): string | null {
  */
 @Component({
   selector: 'app-add-refuel-page',
-  imports: [FormsModule, RouterLink, StationMap, DecimalPlaces],
+  imports: [FormsModule, RouterLink, StationMap, DecimalPlaces, RefuelEmail],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './add-refuel-page.html',
   styleUrl: './add-refuel-page.scss',
@@ -89,6 +101,7 @@ export class AddRefuelPage {
   private readonly confirm = inject(ConfirmService);
   private readonly zones = inject(TimeZoneService);
   protected readonly pwa = inject(PwaService);
+  private readonly auth = inject(AuthService);
 
   protected readonly fuelLabel = fuelLabel;
   protected readonly fuelCode = fuelCode;
@@ -159,6 +172,12 @@ export class AddRefuelPage {
 
   protected readonly submitted = signal(false);
   protected readonly saving = signal(false);
+  /** The refuel is saved and its report is being mailed. */
+  protected readonly emailing = signal(false);
+  /** Only administrators can read the recipient groups, so only they can mail the report. */
+  protected readonly isAdmin = computed(() => this.auth.profile()?.role === 'administrator');
+  private readonly email = viewChild(RefuelEmail);
+  protected readonly mailCount = computed(() => this.email()?.mailCount() ?? 0);
   protected readonly saveError = signal<string | null>(null);
   protected readonly serverErrors = signal<Record<string, string[]>>({});
 
@@ -223,7 +242,12 @@ export class AddRefuelPage {
   });
 
   protected readonly ready = computed(
-    () => !!this.vehicle() && !!this.price() && !this.whenProblem() && Object.keys(this.problems()).length === 0,
+    () =>
+      !!this.vehicle() &&
+      !!this.price() &&
+      !this.whenProblem() &&
+      Object.keys(this.problems()).length === 0 &&
+      !this.email()?.problem(),
   );
 
   constructor() {
@@ -415,6 +439,8 @@ export class AddRefuelPage {
           ? `Last tank (${formatDateTime(completed.refuelledAtUtc, 'mediumDate', UK_ZONE)}): ${economy}`
           : `${created.vehicle.registration} · ${stationName(created.station)} · ${formatPounds(created.finalAmount)}`,
       );
+      const email = this.email()?.request();
+      if (email) await this.mailReport(created, email);
       // In place of the form, so going back does not return to it.
       await this.router.navigate(['/refuels'], { replaceUrl: true });
     } catch (error) {
@@ -431,6 +457,31 @@ export class AddRefuelPage {
       }
     } finally {
       this.saving.set(false);
+    }
+  }
+
+  /**
+   * Mails the saved refuel's Refuel Report, one mail per group, and says how it went. The refuel stays saved
+   * whatever happens here: a group whose mail failed is named with the reason.
+   */
+  private async mailReport(created: CreatedRefuel, request: RefuelEmailRequest): Promise<void> {
+    this.emailing.set(true);
+    try {
+      const { results } = await this.refuels.email(created.id, request);
+      const failed = results.filter((result) => !result.sent);
+      if (!failed.length) {
+        this.toasts.success('Report emailed', results.map((result) => result.name).join(', '));
+      } else {
+        const sent = results.length - failed.length;
+        this.toasts.warning(
+          `${failed.length} of ${results.length} mails not sent`,
+          [...failed.map((result) => `${result.name}: ${result.error}`), sent ? `Sent to the other ${sent}.` : ''].filter(Boolean).join(' '),
+        );
+      }
+    } catch (error) {
+      this.toasts.error('Report not emailed', `${ApiError.from(error).message} The refuel is saved.`);
+    } finally {
+      this.emailing.set(false);
     }
   }
 

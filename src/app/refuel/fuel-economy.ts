@@ -20,11 +20,18 @@ export function formatEconomy(economy: FuelEconomy): string | null {
   return parts && `${parts.mpg} · ${parts.kmPerLitre} · ${parts.pricePerKm}`;
 }
 
-/** The three figures formatted (mpg to 1 decimal, km/L to 2, p/km to 1), or null when there are none. */
+/** The three figures formatted (mpg to 3 decimal, km/L to 3, p/km to 3), or null when there are none. */
 export function economyParts(economy: FuelEconomy): { mpg: string; kmPerLitre: string; pricePerKm: string } | null {
   const { milesPerGallon, kmPerLitre, pricePerKm } = economy;
   if (milesPerGallon === null || kmPerLitre === null || pricePerKm === null) return null;
-  return { mpg: `${milesPerGallon.toFixed(1)} mpg`, kmPerLitre: `${kmPerLitre.toFixed(2)} km/L`, pricePerKm: `${pricePerKm.toFixed(1)} p/km` };
+  return {
+    // mpg: `${milesPerGallon.toFixed(1)} mpg`,
+    // kmPerLitre: `${kmPerLitre.toFixed(2)} km/L`,
+    // pricePerKm: `${pricePerKm.toFixed(1)} p/km`,
+    mpg: `${milesPerGallon.toFixed(3)} mpg`,
+    kmPerLitre: `${kmPerLitre.toFixed(3)} km/L`,
+    pricePerKm: `${pricePerKm.toFixed(3)} p/km`,
+  };
 }
 
 /** What a refuel's fuel economy cell shows: its figures, "After next refuel" on a vehicle's latest refuel, or "—". */

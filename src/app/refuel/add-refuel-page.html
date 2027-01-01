@@ -277,6 +277,11 @@
           }
         </div>
       </section>
+
+      <!-- Mailing the report needs the recipient groups, which only administrators can read. -->
+      @if (isAdmin()) {
+        <app-refuel-email [showProblem]="submitted()" />
+      }
     </div>
 
     <div class="col-lg-5">
@@ -295,6 +300,10 @@
           <dd class="tabular-nums">
             {{ opening() !== null ? formatNumber(opening()!) : '—' }} → {{ closing() !== null ? formatNumber(closing()!) : '—' }} mi
           </dd>
+          @if (mailCount()) {
+            <dt>Email</dt>
+            <dd>{{ mailCount() }} mail{{ mailCount() === 1 ? '' : 's' }}, one per group</dd>
+          }
         </dl>
 
         <div class="amount-box glass mb-3">
@@ -348,7 +357,9 @@
           [disabled]="saving() || !pwa.online()"
           (click)="save()"
         >
-          @if (saving()) {
+          @if (emailing()) {
+            <span class="spinner-border spinner-border-sm me-2"></span>Emailing…
+          } @else if (saving()) {
             <span class="spinner-border spinner-border-sm me-2"></span>Saving…
           } @else {
             <i class="bi bi-check2-circle me-2"></i>Save refuel

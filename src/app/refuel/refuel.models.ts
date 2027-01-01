@@ -195,3 +195,17 @@ export function addressLines(station: StationAddress): string[] {
     .map((line) => line?.trim())
     .filter((line): line is string => !!line);
 }
+
+/** POST /refuels/{id}/emails: the saved groups and the ad-hoc ones the report is mailed to, one mail per group. */
+export interface RefuelEmailRequest {
+  groupIds: string[];
+  /** Not stored: this refuel's mail only. */
+  adhocGroups: { to: string[]; cc: string[]; bcc: string[] }[];
+}
+
+/** The answer: what every mail was, and each group's result (a group that failed did not stop the others). */
+export interface RefuelEmailResult {
+  subject: string;
+  attachment: string;
+  results: { name: string; groupId: string | null; recipientCount: number; sent: boolean; error: string | null }[];
+}

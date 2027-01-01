@@ -1,0 +1,110 @@
+<section class="glass section mb-4 refuel-email">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <h2 class="h5 mb-0"><i class="bi bi-envelope-paper me-2 text-gradient"></i>Email</h2>
+    <div class="form-check form-switch m-0">
+      <input
+        id="send-email"
+        class="form-check-input"
+        type="checkbox"
+        role="switch"
+        [checked]="enabled()"
+        (change)="setEnabled($any($event.target).checked)"
+      />
+      <label class="form-check-label" for="send-email">Email the report</label>
+    </div>
+  </div>
+
+  @if (!enabled()) {
+    <p class="text-body-secondary small mb-0 mt-2">Once the refuel is saved, mail its Refuel Report, with a one-page PDF, to recipient groups.</p>
+  } @else {
+    <div class="d-flex align-items-center gap-2 mt-3 mb-1">
+      <div class="eyebrow">Recipient groups</div>
+      <button type="button" class="btn btn-glass btn-sm ms-auto choose-groups" (click)="choose()">
+        <i class="bi bi-ui-checks me-1"></i>{{ groups().length ? 'Change groups' : 'Choose groups' }}
+      </button>
+    </div>
+    @if (!groups().length) {
+      <p class="small text-body-secondary mb-0">No saved group chosen.</p>
+    }
+    @for (group of groups(); track group.id) {
+      <div class="preview" [attr.aria-label]="'Addresses of ' + group.name">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <i class="bi bi-envelope text-body-secondary"></i>
+          <span class="fw-semibold text-break">{{ group.name }}</span>
+          <span class="small text-body-tertiary ms-auto text-nowrap">one mail</span>
+          <button type="button" class="btn btn-glass btn-icon btn-sm" [attr.aria-label]="'Remove ' + group.name" (click)="removeGroup(group.id)">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        @if (detail(group.id); as detail) {
+          @for (field of fields; track field.id) {
+            @if (members(detail, field.id); as members) {
+              @if (members.length) {
+                <div class="member-row">
+                  <span class="badge field-badge" [class]="field.badge">{{ field.label }}</span>
+                  <span class="members">
+                    @for (member of members; track member.id) {
+                      <span class="member">
+                        @if (member.name) {
+                          <span class="fw-semibold">{{ member.name }}</span><span class="text-body-secondary"> &lt;{{ member.email }}&gt;</span>
+                        } @else {
+                          {{ member.email }}
+                        }
+                      </span>
+                    }
+                  </span>
+                </div>
+              }
+            }
+          }
+        } @else if (detailError(group.id); as message) {
+          <div class="d-flex align-items-center gap-2 small text-danger">
+            <span>{{ message }}</span>
+            <button type="button" class="btn btn-glass btn-sm ms-auto" (click)="loadDetail(group.id)">Try again</button>
+          </div>
+        } @else {
+          <div class="small text-body-secondary" role="status"><span class="spinner-border spinner-border-sm me-2"></span>Loading the addresses…</div>
+        }
+      </div>
+    }
+
+    <div class="eyebrow mt-4 mb-2">Ad-hoc groups <span class="text-body-tertiary text-lowercase">(this refuel only, not saved)</span></div>
+    @for (group of adhoc(); track group.key; let i = $index) {
+      <div class="preview adhoc">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="fw-semibold">Ad-hoc group {{ i + 1 }}</span>
+          <span class="small text-body-tertiary ms-auto">one mail</span>
+          <button type="button" class="btn btn-glass btn-icon btn-sm" [attr.aria-label]="'Remove ad-hoc group ' + (i + 1)" (click)="removeAdhoc(group.key)">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+        @for (field of fields; track field.id) {
+          <div class="adhoc-row">
+            <label class="adhoc-label" [for]="'adhoc-' + group.key + '-' + field.id">{{ field.label }}</label>
+            <app-address-chips
+              [inputId]="'adhoc-' + group.key + '-' + field.id"
+              [label]="'Ad-hoc group ' + (i + 1) + ', ' + field.label"
+              [placeholder]="field.id === 'to' ? 'name@example.com, &quot;First Last&quot; <name@example.com>, …' : ''"
+              [addresses]="group.addresses[field.id]"
+              (addressesChange)="setAddresses(group.key, field.id, $event)"
+              [draft]="group.drafts[field.id]"
+              (draftChange)="setDraft(group.key, field.id, $event)"
+            />
+          </div>
+        }
+      </div>
+    }
+    <button type="button" class="btn btn-glass btn-sm" (click)="addAdhoc()"><i class="bi bi-plus-lg me-1"></i>Add an ad-hoc group</button>
+
+    <div class="form-text mt-3">
+      @if (mailCount()) {
+        {{ mailCount() }} mail{{ mailCount() === 1 ? '' : 's' }}, one per group, from {{ from }}: the report as HTML, with a one-page PDF.
+      } @else {
+        Each group gets its own mail from {{ from }}.
+      }
+    </div>
+    @if (showProblem() && problem(); as message) {
+      <div class="small text-warning mt-2 email-problem"><i class="bi bi-exclamation-triangle me-1"></i>{{ message }}</div>
+    }
+  }
+</section>
